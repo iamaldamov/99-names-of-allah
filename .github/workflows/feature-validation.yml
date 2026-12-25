@@ -9,6 +9,7 @@ on:
       - feature/gamified-learning-path-clean
       - refine/minimal-learning-interface
       - fix/simple-duck-mascot-and-qa
+      - feature/99-names-game-v2
   workflow_dispatch:
 
 permissions:
