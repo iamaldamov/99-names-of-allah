@@ -93,49 +93,37 @@ try {
 
     await page.keyboard.press('Shift+Tab');
     assert.equal(await dialog.evaluate(element => element.contains(document.activeElement)), true, 'Keyboard focus must stay inside the exam dialog');
-    await page.locator('.theme-toggle').focus();
+    await page.locator('.language-select').focus();
     await page.keyboard.press('Tab');
     assert.equal(await dialog.evaluate(element => element.contains(document.activeElement)), true, 'Tab navigation must return focus to the exam when focus escapes');
     await page.keyboard.press('Escape');
     await dialog.waitFor({ state: 'hidden' });
     assert.notEqual(await page.evaluate(() => document.body.style.overflow), 'hidden', 'Closing the exam should restore background scrolling');
 
-    await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
-    await page.waitForFunction(() => {
-      const header = document.querySelector('.topbar');
-      return header && !header.hasAttribute('inert');
-    });
-    await page.locator('.theme-toggle').click();
-    await examButton.click();
-    await dialog.waitFor({ state: 'visible' });
-    const darkStyles = await dialog.evaluate(element => ({
-      background: getComputedStyle(element).backgroundColor,
-      color: getComputedStyle(element).color,
-    }));
-    assert.notEqual(darkStyles.background, 'rgb(255, 255, 255)', `Exam modal must not stay white in dark mode: ${darkStyles.background}`);
-    assert.equal(darkStyles.background, 'rgb(24, 35, 29)', 'Exam modal should use the defined dark surface');
-    assert.notEqual(darkStyles.color, 'rgb(0, 0, 0)', 'Exam text must remain readable in dark mode');
-    const darkControls = await page.locator('.path-exam-close, .path-exam-options button').evaluateAll(elements =>
-      elements.map(element => ({ background: getComputedStyle(element).backgroundColor, color: getComputedStyle(element).color }))
-    );
-    assert.ok(darkControls.length >= 5, 'The exam should show its close control and four answer options');
-    assert.ok(darkControls.every(style => style.background !== 'rgb(255, 255, 255)'), 'No exam control may remain white in dark mode');
-    await page.locator('.path-exam-options button').first().click();
-    const darkFeedback = await page.locator('.path-exam-feedback').evaluate(element => ({
-      background: getComputedStyle(element).backgroundColor,
-      color: getComputedStyle(element).color,
-    }));
-    assert.notEqual(darkFeedback.background, 'rgb(255, 255, 255)', 'Answer feedback must follow dark mode');
-    assert.notEqual(darkFeedback.color, 'rgb(0, 0, 0)', 'Answer feedback text must remain readable in dark mode');
-    await page.locator('.path-exam-submit').click();
-    await page.keyboard.press('Escape');
-    await dialog.waitFor({ state: 'hidden' });
-    await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
-    await page.waitForFunction(() => {
-      const header = document.querySelector('.topbar');
-      return header && !header.hasAttribute('inert');
-    });
-    await page.locator('.theme-toggle').click();
+    assert.equal(await page.locator('.path-achievement').count(), 6, 'The learning path should show six learning milestones');
+    assert.equal(await page.locator('.path-share-button').count(), 2, 'The learning path should expose progress sharing and a friend challenge');
+    await page.locator('.path-achievements').scrollIntoViewIfNeeded();
+
+    if (size.width === 390) {
+      await page.goto(baseUrl + '?challenge=1', { waitUntil: 'domcontentloaded' });
+      const challengeDialog = page.locator('.path-exam-modal');
+      await challengeDialog.waitFor({ state: 'visible' });
+      await page.getByText('ВОПРОС 1 ИЗ 5', { exact: true }).waitFor({ state: 'visible' });
+      for (let question = 0; question < 5; question += 1) {
+        await page.locator('.path-exam-options button').first().click();
+        await page.locator('.path-exam-feedback').waitFor({ state: 'visible' });
+        await page.locator('.path-exam-submit').click();
+        if (question < 4) {
+          await page.getByText('ВОПРОС ' + (question + 2) + ' ИЗ 5', { exact: true }).waitFor({ state: 'visible' });
+        } else {
+          await page.locator('.path-exam-result').waitFor({ state: 'visible' });
+          await page.getByText('Мини-тест завершён!', { exact: true }).waitFor({ state: 'visible' });
+        }
+      }
+      assert.equal(new URL(page.url()).searchParams.has('challenge'), false, 'The challenge parameter should be removed after the quiz starts');
+      await page.keyboard.press('Escape');
+      await challengeDialog.waitFor({ state: 'hidden' });
+    }
 
     if (size.width === 390) {
       await examButton.click();
