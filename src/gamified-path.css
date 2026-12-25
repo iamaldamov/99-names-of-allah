@@ -265,3 +265,9 @@ html[data-theme="dark"] .path-xp small,
 :root[data-theme="dark"] .path-stage-map-item.is-passed .path-stage-map-node{background:#2b9068;color:#fff}
 @media(max-width:700px){.path-stage-map{grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;padding:12px 8px}.path-stage-map-node{width:34px;height:34px}}
 @media(max-width:360px){.path-stage-map{gap:7px}.path-stage-map-node{width:31px;height:31px}}
+
+
+/* Alternate Arabic-script recognition exercise */
+.path-exam-prompt-meaning{margin:18px 0 6px;text-align:center;font-size:20px;font-weight:750;line-height:1.5;color:var(--ink,#26372e)}
+.path-exam-options button .path-exam-option-arabic{font-family:"Noto Naskh Arabic","Amiri",serif;font-size:24px;line-height:1.5;direction:rtl}
+:root[data-theme="dark"] .path-exam-prompt-meaning{color:#e8eee9}
