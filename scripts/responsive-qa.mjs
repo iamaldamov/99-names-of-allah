@@ -100,6 +100,7 @@ try {
     await dialog.waitFor({ state: 'hidden' });
     assert.notEqual(await page.evaluate(() => document.body.style.overflow), 'hidden', 'Closing the exam should restore background scrolling');
 
+    assert.equal(await page.locator('.path-stage-map-node').count(), 11, 'The learning path should show all eleven stages');
     assert.equal(await page.locator('.path-achievement').count(), 6, 'The learning path should show six learning milestones');
     assert.equal(await page.locator('.path-share-button').count(), 2, 'The learning path should expose progress sharing and a friend challenge');
     await page.locator('.path-achievements').scrollIntoViewIfNeeded();
