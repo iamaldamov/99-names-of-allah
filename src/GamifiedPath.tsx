@@ -284,6 +284,13 @@ export function GamifiedPath({ names, progress, onOpenName, onUnlockedNameLimit,
   language: UiLanguage;
 }) {
   const t = (key: string, values: Record<string, string | number> = {}) => translate(language, key, values);
+  const gameCopy = {
+    ru: { achievements: 'ДОСТИЖЕНИЯ', achievementsIntro: 'Отмечай реальные учебные шаги — без духовных рангов и соревнования в религиозности.', first: 'Первое имя', firstDesc: 'Изучено первое имя', stage: 'Первый этап', stageDesc: 'Пройден первый итоговый тест', n25: '25 имён', n25Desc: 'Изучено 25 имён', n50: 'Половина пути', n50Desc: 'Изучено 50 имён', n75: '75 имён', n75Desc: 'Изучено 75 имён', n99: 'Все 99', n99Desc: 'Изучены все 99 имён', share: 'Поделиться прогрессом', challenge: 'Бросить вызов другу', challengeTitle: 'МИНИ-ТЕСТ · 5 ВОПРОСОВ', challengeIntro: 'Пять случайных вопросов по именам. Проверь себя и предложи пройти тест другу.', challengeDone: 'Мини-тест завершён!', challengeResult: 'Правильных ответов: {score} из 5', challengeAgain: 'Пройти ещё раз', copied: 'Ссылка на мини-тест скопирована.', cardReady: 'Карточка прогресса подготовлена.', shareError: 'Не удалось подготовить публикацию. Попробуй ещё раз.', learnedLabel: 'ИЗУЧЕНО ИМЁН', cardFooter: 'Продолжай учиться в своём темпе', inviteText: 'Я прошёл мини-тест по 99 именам Аллаха. Попробуй ответить на 5 вопросов:' },
+    en: { achievements: 'ACHIEVEMENTS', achievementsIntro: 'Celebrate learning milestones — not spiritual rank or religious competition.', first: 'First name', firstDesc: 'Learned your first Name', stage: 'First stage', stageDesc: 'Passed the first knowledge check', n25: '25 Names', n25Desc: 'Learned 25 Names', n50: 'Halfway there', n50Desc: 'Learned 50 Names', n75: '75 Names', n75Desc: 'Learned 75 Names', n99: 'All 99', n99Desc: 'Learned all 99 Names', share: 'Share progress', challenge: 'Challenge a friend', challengeTitle: 'MINI QUIZ · 5 QUESTIONS', challengeIntro: 'Five random questions about the Names. Test yourself and invite a friend.', challengeDone: 'Mini quiz complete!', challengeResult: 'Correct answers: {score} of 5', challengeAgain: 'Try again', copied: 'Mini-quiz link copied.', cardReady: 'Progress card is ready.', shareError: 'Could not prepare sharing. Please try again.', learnedLabel: 'NAMES LEARNED', cardFooter: 'Keep learning at your own pace', inviteText: 'I took a 5-question quiz about the 99 Names of Allah. Try it:' },
+    ky: { achievements: 'ЖЕТИШКЕНДИКТЕР', achievementsIntro: 'Чыныгы окуу кадамдарын белгилөө — руханий даража же диний атаандаштык эмес.', first: 'Биринчи ысым', firstDesc: 'Биринчи ысым үйрөнүлдү', stage: 'Биринчи этап', stageDesc: 'Биринчи билим текшерүүсү өттү', n25: '25 ысым', n25Desc: '25 ысым үйрөнүлдү', n50: 'Жолдун жарымы', n50Desc: '50 ысым үйрөнүлдү', n75: '75 ысым', n75Desc: '75 ысым үйрөнүлдү', n99: 'Бардык 99', n99Desc: '99 ысымдын баары үйрөнүлдү', share: 'Жетишкендикти бөлүшүү', challenge: 'Досуңа чакырык ташта', challengeTitle: 'КЫСКА ТЕСТ · 5 СУРОО', challengeIntro: 'Ысымдар боюнча беш туш келди суроо. Өзүңдү текшерип, досуңду чакыр.', challengeDone: 'Кыска тест аяктады!', challengeResult: 'Туура жооп: 5 суроодон {score}', challengeAgain: 'Кайра өтүү', copied: 'Кыска тесттин шилтемеси көчүрүлдү.', cardReady: 'Жетишкендик карточкасы даяр.', shareError: 'Бөлүшүүгө даярдоо ишке ашкан жок. Кайра аракет кыл.', learnedLabel: 'ҮЙРӨНҮЛГӨН ЫСЫМ', cardFooter: 'Өз ыргагың менен үйрөнө бер', inviteText: 'Мен Аллахтын 99 ысымы боюнча 5 суроолук тесттен өттүм. Сен да аракет кыл:' },
+    kk: { achievements: 'ЖЕТІСТІКТЕР', achievementsIntro: 'Нақты оқу қадамдарын атап өту — рухани дәреже немесе діни жарыс емес.', first: 'Алғашқы есім', firstDesc: 'Алғашқы есім үйренілді', stage: 'Алғашқы кезең', stageDesc: 'Алғашқы білім тексеруі тапсырылды', n25: '25 есім', n25Desc: '25 есім үйренілді', n50: 'Жолдың жартысы', n50Desc: '50 есім үйренілді', n75: '75 есім', n75Desc: '75 есім үйренілді', n99: 'Барлық 99', n99Desc: '99 есімнің бәрі үйренілді', share: 'Жетістікті бөлісу', challenge: 'Досыңа шақыру жібер', challengeTitle: 'ШАҒЫН ТЕСТ · 5 СҰРАҚ', challengeIntro: 'Есімдер туралы бес кездейсоқ сұрақ. Өзіңді тексеріп, досыңды шақыр.', challengeDone: 'Шағын тест аяқталды!', challengeResult: 'Дұрыс жауап: 5 сұрақтың {score}', challengeAgain: 'Қайта өту', copied: 'Шағын тест сілтемесі көшірілді.', cardReady: 'Жетістік карточкасы дайын.', shareError: 'Бөлісуге дайындау мүмкін болмады. Қайталап көр.', learnedLabel: 'ҮЙРЕНІЛГЕН ЕСІМ', cardFooter: 'Өз қарқыныңмен үйрене бер', inviteText: 'Мен Алланың 99 есімі туралы 5 сұрақтық тест тапсырдым. Сен де байқап көр:' },
+    ar: { achievements: 'الإنجازات', achievementsIntro: 'احتفِ بالتقدّم في التعلّم، لا بالمراتب الروحية أو التنافس الديني.', first: 'الاسم الأول', firstDesc: 'تعلّمت الاسم الأول', stage: 'المرحلة الأولى', stageDesc: 'اجتزت الاختبار الأول', n25: '25 اسمًا', n25Desc: 'تعلّمت 25 اسمًا', n50: 'منتصف الطريق', n50Desc: 'تعلّمت 50 اسمًا', n75: '75 اسمًا', n75Desc: 'تعلّمت 75 اسمًا', n99: 'الأسماء الـ99', n99Desc: 'تعلّمت الأسماء الـ99', share: 'شارك تقدّمك', challenge: 'تحدَّ صديقًا', challengeTitle: 'اختبار قصير · 5 أسئلة', challengeIntro: 'خمسة أسئلة عشوائية عن الأسماء. اختبر نفسك وادعُ صديقًا.', challengeDone: 'اكتمل الاختبار القصير!', challengeResult: 'الإجابات الصحيحة: {score} من 5', challengeAgain: 'حاول مرة أخرى', copied: 'تم نسخ رابط الاختبار.', cardReady: 'بطاقة التقدّم جاهزة.', shareError: 'تعذّر تجهيز المشاركة. حاول مرة أخرى.', learnedLabel: 'الأسماء التي تعلّمتها', cardFooter: 'واصل التعلّم بالوتيرة التي تناسبك', inviteText: 'خضت اختبارًا من 5 أسئلة عن أسماء الله الحسنى. جرّبه:' }
+  }[language];
   const [pathState, setPathState] = useState<PathState>(readPathState);
   const [examStage, setExamStage] = useState<number | null>(null);
   const [questions, setQuestions] = useState<LessonQuestion[]>([]);
@@ -293,6 +300,9 @@ export function GamifiedPath({ names, progress, onOpenName, onUnlockedNameLimit,
   const [score, setScore] = useState(0);
   const [result, setResult] = useState<number | null>(null);
   const examDialogRef = useRef<HTMLElement | null>(null);
+  const [examMode, setExamMode] = useState<'stage' | 'challenge'>('stage');
+  const [shareFeedback, setShareFeedback] = useState('');
+  const challengeAutoStarted = useRef(false);
 
   useEffect(() => {
     try { localStorage.setItem(STORAGE_KEY, JSON.stringify(pathState)); } catch { /* Local progress remains usable for this session. */ }
@@ -335,6 +345,24 @@ export function GamifiedPath({ names, progress, onOpenName, onUnlockedNameLimit,
     setChecked(false);
     setScore(0);
     setResult(null);
+    setExamMode('stage');
+  };
+
+  const startChallenge = () => {
+    const questionNames = shuffled(names).slice(0, 5);
+    const challengeQuestions = questionNames.map(correct => {
+      const distractors = shuffled(names.filter(name => name.id !== correct.id)).slice(0, 3);
+      return { nameId: correct.id, options: shuffled([correct, ...distractors]) };
+    });
+    onAnalyticsEvent('challenge_started', { questions: 5 });
+    setExamMode('challenge');
+    setExamStage(0);
+    setQuestions(challengeQuestions);
+    setQuestionIndex(0);
+    setAnswer(null);
+    setChecked(false);
+    setScore(0);
+    setResult(null);
   };
 
   const selectAnswer = (optionId: number) => {
@@ -350,7 +378,7 @@ export function GamifiedPath({ names, progress, onOpenName, onUnlockedNameLimit,
     setScore(nextScore);
     if (questionIndex === questions.length - 1) {
       setResult(nextScore);
-      if (examStage !== null) {
+      if (examMode === 'stage' && examStage !== null && examStage > 0) {
         const passed = nextScore >= PASS_SCORE;
         onAnalyticsEvent('exam_completed', { stage: examStage, score: nextScore, passed });
         if (passed && !pathState.passedStages.includes(examStage)) onAnalyticsEvent('stage_unlocked', { stage: examStage + 1 });
@@ -360,6 +388,8 @@ export function GamifiedPath({ names, progress, onOpenName, onUnlockedNameLimit,
             : old.passedStages,
           bestScores: { ...old.bestScores, [examStage]: Math.max(old.bestScores[examStage] ?? 0, nextScore) },
         }));
+      } else {
+        onAnalyticsEvent('challenge_completed', { score: nextScore, total: questions.length });
       }
       return;
     }
@@ -372,7 +402,89 @@ export function GamifiedPath({ names, progress, onOpenName, onUnlockedNameLimit,
     setExamStage(null);
     setQuestions([]);
     setResult(null);
+    setExamMode('stage');
   };
+
+  const shareChallenge = async () => {
+    const url = new URL(window.location.href);
+    url.searchParams.set('challenge', '1');
+    const shareUrl = url.toString();
+    const text = gameCopy.inviteText;
+    try {
+      if (navigator.share) await navigator.share({ title: gameCopy.challenge, text, url: shareUrl });
+      else if (navigator.clipboard?.writeText) await navigator.clipboard.writeText(text + '\n' + shareUrl);
+      else throw new Error('Sharing is not supported');
+      setShareFeedback(gameCopy.copied);
+    } catch (error) {
+      if (error instanceof DOMException && error.name === 'AbortError') return;
+      setShareFeedback(gameCopy.shareError);
+    }
+  };
+
+  const shareProgressCard = async () => {
+    try {
+      const canvas = document.createElement('canvas');
+      canvas.width = 1080;
+      canvas.height = 1350;
+      const context = canvas.getContext('2d');
+      if (!context) throw new Error('Canvas is unavailable');
+      const gradient = context.createLinearGradient(0, 0, 1080, 1350);
+      gradient.addColorStop(0, '#142d24');
+      gradient.addColorStop(1, '#263f31');
+      context.fillStyle = gradient;
+      context.fillRect(0, 0, 1080, 1350);
+      context.strokeStyle = 'rgba(224, 194, 125, .85)';
+      context.lineWidth = 3;
+      context.strokeRect(54, 54, 972, 1242);
+      context.textAlign = 'center';
+      context.direction = language === 'ar' ? 'rtl' : 'ltr';
+      context.fillStyle = '#e6c982';
+      context.font = '600 34px system-ui, sans-serif';
+      context.fillText('99', 540, 260);
+      context.fillStyle = '#ffffff';
+      context.font = '600 48px system-ui, sans-serif';
+      context.fillText(language === 'en' ? 'Names of Allah' : language === 'ar' ? 'أسماء الله الحسنى' : 'имён Аллаха', 540, 360, 900);
+      context.fillStyle = '#e6c982';
+      context.font = '700 112px system-ui, sans-serif';
+      context.fillText(String(progress.length) + ' / 99', 540, 680);
+      context.fillStyle = '#ffffff';
+      context.font = '600 34px system-ui, sans-serif';
+      context.fillText(gameCopy.learnedLabel, 540, 770, 900);
+      context.fillStyle = 'rgba(255,255,255,.78)';
+      context.font = '400 28px system-ui, sans-serif';
+      context.fillText(gameCopy.cardFooter, 540, 1120, 900);
+      context.fillStyle = '#e6c982';
+      context.font = '500 24px system-ui, sans-serif';
+      context.fillText('iamaldamov.github.io/99-names-of-allah', 540, 1210, 900);
+      const blob = await new Promise<Blob | null>(resolve => canvas.toBlob(resolve, 'image/png'));
+      if (!blob) throw new Error('Could not render card');
+      const file = new File([blob], '99-names-learning-progress.png', { type: 'image/png' });
+      if (navigator.share && navigator.canShare?.({ files: [file] })) {
+        await navigator.share({ files: [file], title: gameCopy.share, text: String(progress.length) + '/99' });
+      } else {
+        const objectUrl = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = objectUrl;
+        link.download = '99-names-learning-progress.png';
+        link.click();
+        URL.revokeObjectURL(objectUrl);
+      }
+      setShareFeedback(gameCopy.cardReady);
+    } catch (error) {
+      if (error instanceof DOMException && error.name === 'AbortError') return;
+      setShareFeedback(gameCopy.shareError);
+    }
+  };
+
+  useEffect(() => {
+    if (challengeAutoStarted.current) return;
+    const url = new URL(window.location.href);
+    if (url.searchParams.get('challenge') !== '1') return;
+    challengeAutoStarted.current = true;
+    url.searchParams.delete('challenge');
+    window.history.replaceState({}, '', url.toString());
+    startChallenge();
+  }, [names]);
 
   useEffect(() => {
     if (examStage === null) return;
@@ -487,6 +599,38 @@ export function GamifiedPath({ names, progress, onOpenName, onUnlockedNameLimit,
             )}
           </div>
         </article>
+
+        <section className="path-achievements" aria-labelledby="path-achievements-title">
+          <div className="path-achievements-heading">
+            <div>
+              <span className="muted-label">{gameCopy.achievements}</span>
+              <h3 id="path-achievements-title">{language === 'en' ? 'Your learning milestones' : language === 'ar' ? 'محطات تعلّمك' : language === 'ky' ? 'Үйрөнүүдөгү кадамдарың' : language === 'kk' ? 'Оқу белестерің' : 'Твои учебные достижения'}</h3>
+              <p>{gameCopy.achievementsIntro}</p>
+            </div>
+            <span className="path-achievements-count">{[progress.length >= 1, pathState.passedStages.length >= 1, progress.length >= 25, progress.length >= 50, progress.length >= 75, progress.length >= 99].filter(Boolean).length}/6</span>
+          </div>
+          <div className="path-achievement-grid">
+            {[
+              { id: 'first', title: gameCopy.first, description: gameCopy.firstDesc, unlocked: progress.length >= 1 },
+              { id: 'stage', title: gameCopy.stage, description: gameCopy.stageDesc, unlocked: pathState.passedStages.length >= 1 },
+              { id: '25', title: gameCopy.n25, description: gameCopy.n25Desc, unlocked: progress.length >= 25 },
+              { id: '50', title: gameCopy.n50, description: gameCopy.n50Desc, unlocked: progress.length >= 50 },
+              { id: '75', title: gameCopy.n75, description: gameCopy.n75Desc, unlocked: progress.length >= 75 },
+              { id: '99', title: gameCopy.n99, description: gameCopy.n99Desc, unlocked: progress.length >= 99 }
+            ].map(item => (
+              <article className={'path-achievement' + (item.unlocked ? ' is-unlocked' : ' is-locked')} key={item.id}>
+                <span className="path-achievement-icon">{item.unlocked ? <Award size={19} /> : <LockKeyhole size={17} />}</span>
+                <b>{item.title}</b>
+                <small>{item.description}</small>
+              </article>
+            ))}
+          </div>
+          <div className="path-share-actions">
+            <button type="button" className="path-share-button is-primary" onClick={shareProgressCard}><Sparkles size={16} /> {gameCopy.share}</button>
+            <button type="button" className="path-share-button" onClick={shareChallenge}><Trophy size={16} /> {gameCopy.challenge}</button>
+          </div>
+          {shareFeedback && <p className="path-share-feedback" role="status" aria-live="polite">{shareFeedback}</p>}
+        </section>
       </section>
 
       {examStage !== null && (
@@ -495,9 +639,9 @@ export function GamifiedPath({ names, progress, onOpenName, onUnlockedNameLimit,
             <button className="path-exam-close" type="button" onClick={closeExam} aria-label={t('Закрыть экзамен')}><X size={19} /></button>
             {result === null ? (
               <>
-                <span className="muted-label">{t('ИТОГОВАЯ ПРОВЕРКА · ЭТАП {id}', {id: examStage})}</span>
+                <span className="muted-label">{examMode === 'challenge' ? gameCopy.challengeTitle : t('ИТОГОВАЯ ПРОВЕРКА · ЭТАП {id}', {id: examStage})}</span>
                 <h2 id="path-exam-title">{t('Проверь, что запомнил')}</h2>
-                <p className="path-exam-intro">{t('10 вопросов по изученным именам. Для открытия следующего этапа нужно ответить правильно минимум на 8.')}</p>
+                <p className="path-exam-intro">{examMode === 'challenge' ? gameCopy.challengeIntro : t('10 вопросов по изученным именам. Для открытия следующего этапа нужно ответить правильно минимум на 8.')}</p>
                 <div className="path-exam-progress"><span style={{ width: `${((questionIndex + 1) / questions.length) * 100}%` }} /></div>
                 <p className="path-exam-encouragement" role="status">
                   {language === 'en' ? 'Take your time. Every question is a step towards knowledge.'
@@ -506,7 +650,7 @@ export function GamifiedPath({ names, progress, onOpenName, onUnlockedNameLimit,
                     : language === 'ar' ? 'تأنَّ، فكل سؤال خطوة نحو العلم.'
                     : 'Не торопись. Каждый вопрос — шаг к знаниям.'}
                 </p>
-                <div className="path-exam-meta"><span>{t('ВОПРОС {current} ИЗ 10', {current: questionIndex + 1})}</span><span>{t('{count} правильных', {count: score})}</span></div>
+                <div className="path-exam-meta"><span>{language === 'en' ? 'QUESTION ' + (questionIndex + 1) + ' OF ' + questions.length : language === 'ar' ? 'السؤال ' + (questionIndex + 1) + ' من ' + questions.length : language === 'ky' ? questions.length + ' суроонун ' + (questionIndex + 1) + '-суроосу' : language === 'kk' ? questions.length + ' сұрақтың ' + (questionIndex + 1) + '-сұрағы' : 'ВОПРОС ' + (questionIndex + 1) + ' ИЗ ' + questions.length}</span><span>{t('{count} правильных', {count: score})}</span></div>
                 {currentQuestion && (
                   <>
                     <div className="path-exam-arabic" lang="ar" dir="rtl">{currentName?.arabic}</div>
@@ -544,12 +688,12 @@ export function GamifiedPath({ names, progress, onOpenName, onUnlockedNameLimit,
               <div className="path-exam-result">
                 <div className="path-result-icon">{result >= PASS_SCORE ? <Trophy size={30} /> : <RotateCcw size={28} />}</div>
                 <span className="muted-label">{t('РЕЗУЛЬТАТ ЭКЗАМЕНА')}</span>
-                <h2 id="path-exam-title">{result >= PASS_SCORE ? t('Этап пройден!') : t('Попробуй ещё раз')}</h2>
-                <strong>{t('{score} из 10', {score: result})}</strong>
-                <p>{result >= PASS_SCORE ? (examStage === 11 ? t('Ты завершил все 11 этапов обучения.') : t('Отличная работа. Следующий этап теперь открыт.')) : t('Для открытия следующего этапа нужно набрать не менее 8 правильных ответов. Прогресс уроков сохранён.')}</p>
-                {result >= PASS_SCORE && <div className="path-unlocked-message"><Award size={18} /> {examStage === 11 ? t('Все этапы завершены · +20 XP') : t('Следующий этап открыт · +20 XP')}</div>}
-                <button className="path-exam-submit" type="button" onClick={result >= PASS_SCORE ? closeExam : () => startExam(examStage!)}>
-                  {result >= PASS_SCORE ? t('Продолжить обучение') : t('Пересдать экзамен')} <ChevronRight size={17} />
+                <h2 id="path-exam-title">{examMode === 'challenge' ? gameCopy.challengeDone : result >= PASS_SCORE ? t('Этап пройден!') : t('Попробуй ещё раз')}</h2>
+                <strong>{examMode === 'challenge' ? String(result) + ' / 5' : t('{score} из 10', {score: result})}</strong>
+                <p>{examMode === 'challenge' ? gameCopy.challengeResult.replace('{score}', String(result)) : result >= PASS_SCORE ? (examStage === 11 ? t('Ты завершил все 11 этапов обучения.') : t('Отличная работа. Следующий этап теперь открыт.')) : t('Для открытия следующего этапа нужно набрать не менее 8 правильных ответов. Прогресс уроков сохранён.')}</p>
+                {examMode === 'stage' && result >= PASS_SCORE && <div className="path-unlocked-message"><Award size={18} /> {examStage === 11 ? t('Все этапы завершены · +20 XP') : t('Следующий этап открыт · +20 XP')}</div>}
+                <button className="path-exam-submit" type="button" onClick={examMode === 'challenge' ? startChallenge : result >= PASS_SCORE ? closeExam : () => startExam(examStage!)}>
+                  {examMode === 'challenge' ? gameCopy.challengeAgain : result >= PASS_SCORE ? t('Продолжить обучение') : t('Пересдать экзамен')} <ChevronRight size={17} />
                 </button>
               </div>
             )}
