@@ -1696,9 +1696,7 @@ export default function App() {
   const percent = Math.round((progress.length / 99) * 100);
   const accessibleNames = useMemo(() => names.filter(name => name.id <= unlockedNameLimit || progress.includes(name.id)), [names, unlockedNameLimit, progress]);
   const todayKey = dayKey;
-  const weekActivity = useMemo(() => Array.from({ length: 7 }, (_, index) => { const date = new Date(); date.setDate(date.getDate() - (6 - index)); const key = localDayKey(date); return { key, label: new Intl.DateTimeFormat(language === 'ru' ? 'ru-RU' : language === 'ky' ? 'ky-KG' : language === 'kk' ? 'kk-KZ' : language === 'ar' ? 'ar' : 'en', { weekday: 'short' }).format(date), count: studyDays[key] || 0, today: key === todayKey }; }), [language, studyDays, todayKey]);
   const currentStreak = useMemo(() => { let cursor = new Date(); if (!studyDays[localDayKey(cursor)]) cursor.setDate(cursor.getDate() - 1); let streak = 0; while (studyDays[localDayKey(cursor)] && streak < 90) { streak++; cursor.setDate(cursor.getDate() - 1); } return streak; }, [studyDays, todayKey]);
-  const streakLabelKey = language === 'ru'
     ? currentStreak % 10 === 1 && currentStreak % 100 !== 11
       ? 'день подряд'
       : currentStreak % 10 >= 2 && currentStreak % 10 <= 4 && (currentStreak % 100 < 12 || currentStreak % 100 > 14)
