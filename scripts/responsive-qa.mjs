@@ -123,6 +123,10 @@ try {
       assert.equal(new URL(page.url()).searchParams.has('challenge'), false, 'The challenge parameter should be removed after the quiz starts');
       await page.keyboard.press('Escape');
       await challengeDialog.waitFor({ state: 'hidden' });
+      const cardDownload = page.waitForEvent('download');
+      await page.locator('.path-share-button.is-primary').click();
+      const downloadedCard = await cardDownload;
+      assert.equal(downloadedCard.suggestedFilename(), '99-names-learning-progress.png', 'Progress sharing should generate a downloadable PNG card when native file sharing is unavailable');
     }
 
     if (size.width === 390) {
