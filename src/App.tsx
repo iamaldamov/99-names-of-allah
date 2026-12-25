@@ -1760,7 +1760,16 @@ export default function App() {
 
 
 
+      {analyticsConsent === 'unknown' && <aside className="analytics-consent" role="region" aria-label={analyticsConsentText[language].title}>
+        <div className="analytics-consent__copy"><strong>{analyticsConsentText[language].title}</strong><p>{analyticsConsentText[language].body}</p></div>
+        <div className="analytics-consent__actions">
+          <button type="button" className="analytics-consent__allow" onClick={() => { try { localStorage.setItem('99-names-analytics-consent-v1', 'granted'); } catch { /* Consent applies for this session. */ } setAnalyticsConsent('granted'); }}>{analyticsConsentText[language].allow}</button>
+          <button type="button" className="analytics-consent__deny" onClick={() => { try { localStorage.setItem('99-names-analytics-consent-v1', 'denied'); } catch { /* Consent applies for this session. */ } setAnalyticsConsent('denied'); }}>{analyticsConsentText[language].deny}</button>
+        </div>
+      </aside>}
+
       <section className="hero reveal" id="home">
+        <div className="eyebrow"><Sparkles size={14}/> {tr('ПУТЬ ПОЗНАНИЯ')}</div>
         <h1 className="text-enter">{tr('Познакомься с именами')}</h1>
         <p className="hero-copy text-enter">{tr('Изучай 99 прекрасных имён Аллаха постепенно, осмысленно и с повторением — в собственном темпе. Обучение бесплатное.')}</p>
         <button className="primary-button" data-feedback onClick={() => displayedNames[0] && setSelected(displayedNames[0])}>{tr('Начать обучение')} <ArrowRight size={17}/></button>
@@ -1771,6 +1780,7 @@ export default function App() {
         <div className="progress-heading"><div><span className="muted-label">{tr('ТВОЙ ПУТЬ')}</span><h2>{user ? tr('Твой прогресс обучения') : tr('99 имён. Одно путешествие.')}</h2></div><span className="progress-count">{progress.length} <small>/ 99</small></span></div>
         <div className="progress-track"><span style={{ width: percent + '%' }}/></div>
         <div className="progress-foot"><span><Check size={14}/> {progress.length} {tr('изучено')}</span><span>{tr('Прогресс сохраняется на этом устройстве')}</span></div>
+        <div className="daily-goal"><div><b>{tr('Ежедневная цель')}</b><small>{tr("{count} из {goal} имён сегодня",{count:learnedToday.length,goal:dailyGoal})}</small></div><select aria-label={tr("Ежедневная цель")} value={dailyGoal} onChange={e=>setDailyGoal(Number(e.target.value))}><option value={1}>{tr("1 имя")}</option><option value={3}>{tr("3 имени")}</option><option value={5}>{tr("5 имён")}</option></select><div className="goal-track"><span style={{width:Math.min(100,learnedToday.length/dailyGoal*100)+'%'}}/></div></div>
 
       </section>
 
