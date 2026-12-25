@@ -245,9 +245,10 @@ const STAGE_SIZE = 9;
 const LESSON_SIZE = 3;
 const PASS_SCORE = 8;
 
-function readPathState(): PathState {
+function readPathState(storageKey = STORAGE_KEY, legacyKey?: string): PathState {
   try {
-    const raw = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}') as Partial<PathState>;
+    const stored = localStorage.getItem(storageKey) ?? (legacyKey ? localStorage.getItem(legacyKey) : null) ?? '{}';
+    const raw = JSON.parse(stored) as Partial<PathState>;
     return {
       passedStages: (() => {
         const saved = Array.isArray(raw.passedStages)
@@ -275,7 +276,7 @@ function shuffled<T,>(items: T[]): T[] {
   return result;
 }
 
-export function GamifiedPath({ names, progress, onOpenName, onUnlockedNameLimit, onAnalyticsEvent, getTransliteration, language }: {
+export function GamifiedPath({ names, progress, onOpenName, onUnlockedNameLimit, onAnalyticsEvent, getTransliteration, language, storageScope }: {
   names: LearningName[];
   progress: number[];
   onOpenName: (name: LearningName) => void;
@@ -283,6 +284,7 @@ export function GamifiedPath({ names, progress, onOpenName, onUnlockedNameLimit,
   onAnalyticsEvent: (event: string, properties?: Record<string, string | number | boolean>) => void;
   getTransliteration: (nameId: number) => string;
   language: UiLanguage;
+  storageScope: string;
 }) {
   const t = (key: string, values: Record<string, string | number> = {}) => translate(language, key, values);
   const gameCopy = {
@@ -292,7 +294,8 @@ export function GamifiedPath({ names, progress, onOpenName, onUnlockedNameLimit,
     kk: { achievements: 'ЖЕТІСТІКТЕР', achievementsIntro: 'Нақты оқу қадамдарын атап өту — рухани дәреже немесе діни жарыс емес.', first: 'Алғашқы есім', firstDesc: 'Алғашқы есім үйренілді', stage: 'Алғашқы кезең', stageDesc: 'Алғашқы білім тексеруі тапсырылды', n25: '25 есім', n25Desc: '25 есім үйренілді', n50: 'Жолдың жартысы', n50Desc: '50 есім үйренілді', n75: '75 есім', n75Desc: '75 есім үйренілді', n99: 'Барлық 99', n99Desc: '99 есімнің бәрі үйренілді', share: 'Жетістікті бөлісу', challenge: 'Досыңа шақыру жібер', challengeTitle: 'ШАҒЫН ТЕСТ · 5 СҰРАҚ', challengeIntro: 'Есімдер туралы бес кездейсоқ сұрақ. Өзіңді тексеріп, досыңды шақыр.', challengeDone: 'Шағын тест аяқталды!', challengeResult: 'Дұрыс жауап: 5 сұрақтың {score}', challengeAgain: 'Қайта өту', copied: 'Шағын тест сілтемесі көшірілді.', cardReady: 'Жетістік карточкасы дайын.', shareError: 'Бөлісуге дайындау мүмкін болмады. Қайталап көр.', learnedLabel: 'ҮЙРЕНІЛГЕН ЕСІМ', cardFooter: 'Өз қарқыныңмен үйрене бер', questionMeaning: 'Бұл есімнің мағынасы қайсы?', questionArabic: 'Осы есімнің арабша жазылуын таңда.', inviteText: 'Алланың 99 есімі туралы 5 сұрақтық тестті байқап көр:' },
     ar: { achievements: 'الإنجازات', achievementsIntro: 'احتفِ بالتقدّم في التعلّم، لا بالمراتب الروحية أو التنافس الديني.', first: 'الاسم الأول', firstDesc: 'تعلّمت الاسم الأول', stage: 'المرحلة الأولى', stageDesc: 'اجتزت الاختبار الأول', n25: '25 اسمًا', n25Desc: 'تعلّمت 25 اسمًا', n50: 'منتصف الطريق', n50Desc: 'تعلّمت 50 اسمًا', n75: '75 اسمًا', n75Desc: 'تعلّمت 75 اسمًا', n99: 'الأسماء الـ99', n99Desc: 'تعلّمت الأسماء الـ99', share: 'شارك تقدّمك', challenge: 'تحدَّ صديقًا', challengeTitle: 'اختبار قصير · 5 أسئلة', challengeIntro: 'خمسة أسئلة عشوائية عن الأسماء. اختبر نفسك وادعُ صديقًا.', challengeDone: 'اكتمل الاختبار القصير!', challengeResult: 'الإجابات الصحيحة: {score} من 5', challengeAgain: 'حاول مرة أخرى', copied: 'تم نسخ رابط الاختبار.', cardReady: 'بطاقة التقدّم جاهزة.', shareError: 'تعذّر تجهيز المشاركة. حاول مرة أخرى.', learnedLabel: 'الأسماء التي تعلّمتها', cardFooter: 'واصل التعلّم بالوتيرة التي تناسبك', questionMeaning: 'ما المعنى الذي يناسب هذا الاسم؟', questionArabic: 'اختر الكتابة العربية لهذا الاسم.', inviteText: 'جرّب اختبارًا قصيرًا من 5 أسئلة عن أسماء الله الحسنى:' }
   }[language];
-  const [pathState, setPathState] = useState<PathState>(readPathState);
+  const storageKey = STORAGE_KEY + ':' + storageScope;
+  const [pathState, setPathState] = useState<PathState>(() => readPathState(storageKey, storageScope === 'guest' ? STORAGE_KEY : undefined));
   const [examStage, setExamStage] = useState<number | null>(null);
   const [questions, setQuestions] = useState<LessonQuestion[]>([]);
   const [questionIndex, setQuestionIndex] = useState(0);
@@ -306,8 +309,8 @@ export function GamifiedPath({ names, progress, onOpenName, onUnlockedNameLimit,
   const challengeAutoStarted = useRef(false);
 
   useEffect(() => {
-    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(pathState)); } catch { /* Local progress remains usable for this session. */ }
-  }, [pathState]);
+    try { localStorage.setItem(storageKey, JSON.stringify(pathState)); } catch { /* Local progress remains usable for this session. */ }
+  }, [pathState, storageKey]);
 
   const unlockedCount = Math.min(11, pathState.passedStages.length + 1);
   useEffect(() => { onUnlockedNameLimit(unlockedCount * STAGE_SIZE); }, [unlockedCount, onUnlockedNameLimit]);
