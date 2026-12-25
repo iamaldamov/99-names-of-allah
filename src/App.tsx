@@ -1752,22 +1752,15 @@ export default function App() {
           <p className="site-preloader__note">{language === 'en' ? 'A free learning project' : language === 'ar' ? 'مشروع تعليمي مجاني' : language === 'ky' ? 'Акысыз билим берүү долбоору' : language === 'kk' ? 'Тегін білім беру жобасы' : 'Бесплатный образовательный проект'}</p>
         </div>
       </div>}
-      <header className={`topbar${headerVisible ? '' : ' topbar-hidden'}`} aria-hidden={!headerVisible} inert={!headerVisible}>
-        <a className="brand" href="#home" aria-label={tr("99 имён Аллаха — главная")}><span className="brand-mark">أ</span><span><b>{tr('99 имён Аллаха')}</b></span></a><button className="theme-toggle" onClick={() => setTheme(v=>v==='light'?'dark':'light')} aria-label={tr("Переключить тему")}>{theme==='light'?'☾':'☀'}</button><select className="language-select" aria-label={tr('Язык')} value={language} onChange={e => setLanguage(e.target.value as 'ru'|'en'|'ar'|'ky'|'kk')}><option value="ru">Русский</option><option value="en">English</option><option value="ar">العربية</option><option value="ky">Кыргыз тили</option><option value="kk">Қазақша</option></select>
-        {user ? <div className="signed-in"><span className="user-email">{user.email}</span><button className="login-button" onClick={signOut}><LogOut size={15}/> {tr('Выйти')}</button></div> :
+      <header className={`topbar simple-topbar${headerVisible ? '' : ' topbar-hidden'}`} aria-hidden={!headerVisible} inert={!headerVisible}>
+        <select className="language-select" aria-label={tr('Язык')} value={language} onChange={e => setLanguage(e.target.value as 'ru'|'en'|'ar'|'ky'|'kk')}><option value="ru">Русский</option><option value="en">English</option><option value="ar">العربية</option><option value="ky">Кыргыз тили</option><option value="kk">Қазақша</option></select>
+        {user ? <button className="login-button" onClick={signOut}><LogOut size={15}/> {tr('Выйти')}</button> :
           <button className="login-button" onClick={() => { setAccountMode('login'); setAccountOpen(true); setError(''); setMessage(''); }}><LockKeyhole size={15}/> {tr('Войти')}</button>}
       </header>
 
-      {analyticsConsent === 'unknown' && <aside className="analytics-consent" role="region" aria-label={analyticsConsentText[language].title}>
-        <div className="analytics-consent__copy"><strong>{analyticsConsentText[language].title}</strong><p>{analyticsConsentText[language].body}</p></div>
-        <div className="analytics-consent__actions">
-          <button type="button" className="analytics-consent__allow" onClick={() => { try { localStorage.setItem('99-names-analytics-consent-v1', 'granted'); } catch { /* Consent applies for this session. */ } setAnalyticsConsent('granted'); }}>{analyticsConsentText[language].allow}</button>
-          <button type="button" className="analytics-consent__deny" onClick={() => { try { localStorage.setItem('99-names-analytics-consent-v1', 'denied'); } catch { /* Consent applies for this session. */ } setAnalyticsConsent('denied'); }}>{analyticsConsentText[language].deny}</button>
-        </div>
-      </aside>}
+
 
       <section className="hero reveal" id="home">
-        <div className="eyebrow"><Sparkles size={14}/> {tr('ПУТЬ ПОЗНАНИЯ')}</div>
         <h1 className="text-enter">{tr('Познакомься с именами')}</h1>
         <p className="hero-copy text-enter">{tr('Изучай 99 прекрасных имён Аллаха постепенно, осмысленно и с повторением — в собственном темпе. Обучение бесплатное.')}</p>
         <button className="primary-button" data-feedback onClick={() => displayedNames[0] && setSelected(displayedNames[0])}>{tr('Начать обучение')} <ArrowRight size={17}/></button>
@@ -1778,16 +1771,10 @@ export default function App() {
         <div className="progress-heading"><div><span className="muted-label">{tr('ТВОЙ ПУТЬ')}</span><h2>{user ? tr('Твой прогресс обучения') : tr('99 имён. Одно путешествие.')}</h2></div><span className="progress-count">{progress.length} <small>/ 99</small></span></div>
         <div className="progress-track"><span style={{ width: percent + '%' }}/></div>
         <div className="progress-foot"><span><Check size={14}/> {progress.length} {tr('изучено')}</span><span>{tr('Прогресс сохраняется на этом устройстве')}</span></div>
-        <div className="daily-goal"><div><b>{tr('Ежедневная цель')}</b><small>{tr("{count} из {goal} имён сегодня",{count:learnedToday.length,goal:dailyGoal})}</small></div><select aria-label={tr("Ежедневная цель")} value={dailyGoal} onChange={e=>setDailyGoal(Number(e.target.value))}><option value={1}>{tr("1 имя")}</option><option value={3}>{tr("3 имени")}</option><option value={5}>{tr("5 имён")}</option></select><div className="goal-track"><span style={{width:Math.min(100,learnedToday.length/dailyGoal*100)+'%'}}/></div></div>
+
       </section>
 
-      <section className="journey-dashboard reveal" aria-label={tr('Твоя учебная статистика')}>
-        <div className="journey-head"><div><span className="muted-label">{tr('ТВОЯ ПРИВЫЧКА')}</span><h2>{tr('Маленький шаг каждый день')}</h2><p>{tr('Не гонись за количеством. Главное — возвращаться к знаниям.')}</p></div><div className="streak-counter"><span className="streak-flame">✦</span><b>{currentStreak}</b><small>{tr(streakLabelKey)}</small></div></div>
-        <div className="week-activity" aria-label={tr('Активность за последние семь дней')}>{weekActivity.map(day => <div className={`week-day ${day.count ? "is-active" : ""} ${day.today ? "is-today" : ""}`} key={day.key} title={day.count ? tr("{count} учебный день",{count:day.count}) : tr("Без занятий")}><span>{day.label}</span><i>{day.count ? <Check size={13}/> : <span/>}</i></div>)}</div>
-        <div className="journey-stats" aria-label={tr('Текущие учебные показатели')}><div className="journey-stat"><span>{tr('ОСТАЛОСЬ ИЗУЧИТЬ')}</span><b>{Math.max(0, 99 - progress.length)}</b><small>{tr("из 99 имён")}</small></div><div className="journey-stat"><span>{tr('ПОРА ПОВТОРИТЬ')}</span><b>{dueReviewIds.length}</b><small>{dueReviewIds.length === 1 ? tr("имя ждёт повторения") : tr("имён ждут повторения")}</small></div><div className="journey-stat"><span>{tr('ЦЕЛЬ НА СЕГОДНЯ')}</span><b>{Math.min(learnedToday.length, dailyGoal)} / {dailyGoal}</b><small>{learnedToday.length >= dailyGoal ? tr("цель выполнена") : tr("изученных имён")}</small></div></div>
-        <div className="journey-bottom"><div className="milestone-block"><div className="milestone-label"><span>{tr('БЛИЖАЙШАЯ ЦЕЛЬ')}</span><b>{progress.length} / {nextMilestone}</b></div><div className="milestone-track"><span style={{width: milestoneProgress + "%"}}/></div><small>{nextMilestone === 99 ? tr("Финишная прямая — осталось совсем немного") : tr("Ещё {count} имён до следующего рубежа",{count:nextMilestone-progress.length})}</small></div><div className="week-summary"><b>{activeDaysThisWeek}/7</b><small>{tr("дней с занятиями за неделю")}</small></div></div>
-        <button className="journey-continue" data-feedback onClick={() => { if (nextName) setSelected(nextName); else if (dueReviewIds.length) { const due = names.find(item => item.id === dueReviewIds[0]); if (due) setSelected(due); } else setCatalogOpen(true); }}><span><small>{nextName ? tr('Следующий шаг') : dueReviewIds.length ? tr('Время повторить') : tr('Ты прошёл весь список')}</small><b dir={language === 'ar' ? 'auto' : undefined}>{nextName ? `${language === 'ru' ? 'Продолжить' : language === 'en' ? 'Continue' : language === 'ar' ? 'متابعة' : language === 'ky' ? 'Улантуу' : 'Жалғастыру'}: ${nextName.translation}` : dueReviewIds.length ? tr('Закрепить изученное') : tr('Вернуться к каталогу')}</b></span><ArrowRight size={19}/></button>
-      </section>
+
 
       <GamifiedPath names={names} progress={progress} language={language} getTransliteration={(nameId) => { const name = names.find(item => item.id === nameId); return name ? shownTransliteration(name) : ''; }} onUnlockedNameLimit={setUnlockedNameLimit} onAnalyticsEvent={trackAnalytics} onOpenName={(name) => { const lessonStart = Math.floor((name.id - 1) / 3) * 3 + 1; setSwipeRange({ min: lessonStart, max: Math.min(lessonStart + 2, 99) }); setError(''); setSelected(names.find(item => item.id === name.id) ?? null); }} />
 
