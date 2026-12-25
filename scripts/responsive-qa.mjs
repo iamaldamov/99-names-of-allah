@@ -192,6 +192,11 @@ try {
     }
 
     if (size.width <= 768) {
+      await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
+      await page.waitForFunction(() => {
+        const header = document.querySelector('.topbar');
+        return header && !header.hasAttribute('inert');
+      });
       await page.locator('.language-select').selectOption('ar');
       await page.waitForFunction(() => document.documentElement.dir === 'rtl');
       assert.equal(await page.locator('html').getAttribute('dir'), 'rtl', 'Arabic should enable right-to-left document direction');
