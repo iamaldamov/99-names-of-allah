@@ -443,7 +443,7 @@ export function GamifiedPath({ names, progress, onOpenName, onUnlockedNameLimit,
       context.fillText('99', 540, 260);
       context.fillStyle = '#ffffff';
       context.font = '600 48px system-ui, sans-serif';
-      context.fillText(language === 'en' ? 'Names of Allah' : language === 'ar' ? 'أسماء الله الحسنى' : 'имён Аллаха', 540, 360, 900);
+      context.fillText(language === 'en' ? 'Names of Allah' : language === 'ar' ? 'أسماء الله الحسنى' : language === 'ky' ? 'Аллахтын ысымдары' : language === 'kk' ? 'Алланың есімдері' : 'имён Аллаха', 540, 360, 900);
       context.fillStyle = '#e6c982';
       context.font = '700 112px system-ui, sans-serif';
       context.fillText(String(progress.length) + ' / 99', 540, 680);
