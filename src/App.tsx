@@ -1695,14 +1695,6 @@ export default function App() {
   };
   const percent = Math.round((progress.length / 99) * 100);
   const accessibleNames = useMemo(() => names.filter(name => name.id <= unlockedNameLimit || progress.includes(name.id)), [names, unlockedNameLimit, progress]);
-  const todayKey = dayKey;
-  const currentStreak = useMemo(() => { let cursor = new Date(); if (!studyDays[localDayKey(cursor)]) cursor.setDate(cursor.getDate() - 1); let streak = 0; while (studyDays[localDayKey(cursor)] && streak < 90) { streak++; cursor.setDate(cursor.getDate() - 1); } return streak; }, [studyDays, todayKey]);
-    ? currentStreak % 10 === 1 && currentStreak % 100 !== 11
-      ? 'день подряд'
-      : currentStreak % 10 >= 2 && currentStreak % 10 <= 4 && (currentStreak % 100 < 12 || currentStreak % 100 > 14)
-        ? 'дня подряд'
-        : 'дней подряд'
-    : currentStreak === 1 ? 'день подряд' : 'дней подряд';
   const dueReviewIds = useMemo(() => Object.entries(reviewData).filter(([, item]) => new Date(item.dueAt).getTime() <= clockNow).map(([id]) => Number(id)).filter(id => progress.includes(id)).sort((a,b) => new Date(reviewData[a].dueAt).getTime() - new Date(reviewData[b].dueAt).getTime()), [reviewData, progress, clockNow]);
   const startReview = (id: number) => { trackAnalytics('review_started'); setReviewSessionId(id); setReviewAnswerShown(false); };
   const recordRecall = (id: number, remembered: boolean) => {
