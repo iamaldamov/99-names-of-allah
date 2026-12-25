@@ -677,7 +677,7 @@ export function GamifiedPath({ names, progress, onOpenName, onUnlockedNameLimit,
                     )}
                     {checked && (
                       <button className="path-exam-submit" type="button" onClick={nextQuestion}>
-                        {questionIndex === 9 ? t('Завершить экзамен') : t('Следующий вопрос')}
+                        {questionIndex === questions.length - 1 ? t('Завершить экзамен') : t('Следующий вопрос')}
                         <ChevronRight size={17} />
                       </button>
                     )}
@@ -686,8 +686,8 @@ export function GamifiedPath({ names, progress, onOpenName, onUnlockedNameLimit,
               </>
             ) : (
               <div className="path-exam-result">
-                <div className="path-result-icon">{result >= PASS_SCORE ? <Trophy size={30} /> : <RotateCcw size={28} />}</div>
-                <span className="muted-label">{t('РЕЗУЛЬТАТ ЭКЗАМЕНА')}</span>
+                <div className="path-result-icon">{examMode === 'challenge' ? <Award size={30} /> : result >= PASS_SCORE ? <Trophy size={30} /> : <RotateCcw size={28} />}</div>
+                <span className="muted-label">{examMode === 'challenge' ? gameCopy.challengeTitle : t('РЕЗУЛЬТАТ ЭКЗАМЕНА')}</span>
                 <h2 id="path-exam-title">{examMode === 'challenge' ? gameCopy.challengeDone : result >= PASS_SCORE ? t('Этап пройден!') : t('Попробуй ещё раз')}</h2>
                 <strong>{examMode === 'challenge' ? String(result) + ' / 5' : t('{score} из 10', {score: result})}</strong>
                 <p>{examMode === 'challenge' ? gameCopy.challengeResult.replace('{score}', String(result)) : result >= PASS_SCORE ? (examStage === 11 ? t('Ты завершил все 11 этапов обучения.') : t('Отличная работа. Следующий этап теперь открыт.')) : t('Для открытия следующего этапа нужно набрать не менее 8 правильных ответов. Прогресс уроков сохранён.')}</p>
