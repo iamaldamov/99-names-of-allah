@@ -170,6 +170,7 @@ try {
 
       await page.evaluate(() => {
         localStorage.setItem('asma-ul-husna-progress', JSON.stringify([]));
+        localStorage.setItem('99-names-learning-path-v1', JSON.stringify({ passedStages: [], bestScores: {} }));
         localStorage.removeItem('99-names-swipe-hint-seen-v2');
       });
       await page.reload({ waitUntil: 'domcontentloaded' });
