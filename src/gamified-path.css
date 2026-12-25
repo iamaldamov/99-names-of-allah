@@ -219,3 +219,55 @@ html[data-theme="dark"] .path-xp small,
 :root[data-theme="dark"] body .learning-path .path-xp{background:#304333!important;border:1px solid #61775e!important;}
 :root[data-theme="dark"] body .learning-path .path-xp,:root[data-theme="dark"] body .learning-path .path-xp *{color:#fff4d6!important;-webkit-text-fill-color:#fff4d6!important;opacity:1!important;visibility:visible!important;}
 :root[data-theme="dark"] body .learning-path .path-xp small{color:#dce8d9!important;-webkit-text-fill-color:#dce8d9!important;}
+
+
+/* Learning milestones and share actions */
+.path-achievements{margin-top:18px;padding:20px;border:1px solid var(--line,rgba(80,100,80,.16));border-radius:20px;background:var(--paper,#fff);color:var(--ink,#26372e)}
+.path-achievements-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;margin-bottom:15px}
+.path-achievements-heading h3{margin:6px 0;font-size:19px;letter-spacing:-.025em}
+.path-achievements-heading p{margin:0;color:var(--muted,#777);font-size:12px;line-height:1.55;max-width:520px}
+.path-achievements-count{flex:0 0 auto;display:grid;place-items:center;min-width:42px;height:34px;padding:0 9px;border-radius:12px;background:var(--surface-soft,rgba(100,120,100,.08));font-size:12px;font-weight:800;font-variant-numeric:tabular-nums}
+.path-achievement-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+.path-achievement{min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:7px;padding:13px;border:1px solid var(--line,rgba(80,100,80,.14));border-radius:15px;background:var(--card,#fff)}
+.path-achievement.is-locked{opacity:.55}
+.path-achievement.is-unlocked{border-color:color-mix(in srgb,var(--accent,#3b8064) 45%,var(--line,transparent));background:color-mix(in srgb,var(--accent,#3b8064) 6%,var(--card,#fff))}
+.path-achievement-icon{width:31px;height:31px;display:grid;place-items:center;border-radius:10px;background:var(--surface-soft,rgba(100,120,100,.1));color:var(--accent,#3b8064)}
+.path-achievement.is-unlocked .path-achievement-icon{background:rgba(43,144,104,.14);color:#2b9068}
+.path-achievement b{font-size:12px;line-height:1.3}
+.path-achievement small{color:var(--muted,#777);font-size:10px;line-height:1.45}
+.path-share-actions{display:flex;flex-wrap:wrap;gap:9px;margin-top:15px}
+.path-share-button{min-height:43px;display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:10px 14px;border:1px solid var(--line,rgba(80,100,80,.18));border-radius:12px;background:transparent;color:inherit;font:inherit;font-size:12px;font-weight:700;cursor:pointer}
+.path-share-button.is-primary{border-color:var(--accent,#3b8064);background:var(--accent,#3b8064);color:#fff}
+.path-share-button:focus-visible{outline:3px solid color-mix(in srgb,var(--accent,#3b8064) 65%,white);outline-offset:3px}
+.path-share-feedback{margin:10px 0 0;color:var(--muted,#777);font-size:12px;line-height:1.5}
+:root[data-theme="dark"] .path-achievements{background:#18231d;color:#e8eee9;border-color:#34443b}
+:root[data-theme="dark"] .path-achievement{background:#202f25;border-color:#405747}
+:root[data-theme="dark"] .path-achievement.is-unlocked{background:#263b2c;border-color:#58765d}
+:root[data-theme="dark"] .path-achievement-icon{background:#304333;color:#b8d5bc}
+:root[data-theme="dark"] .path-achievement.is-unlocked .path-achievement-icon{background:#294a31;color:#c7e4c9}
+:root[data-theme="dark"] .path-share-button{border-color:#405747;color:#e8eee9}
+:root[data-theme="dark"] .path-share-button.is-primary{background:#3d8062;border-color:#3d8062;color:#fff}
+@media(max-width:700px){.path-achievements{padding:16px 13px}.path-achievement-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.path-share-actions{display:grid;grid-template-columns:1fr}.path-share-button{width:100%}}
+@media(max-width:360px){.path-achievement{padding:11px}.path-achievements-heading h3{font-size:17px}}
+
+
+/* Compact visual map of all eleven learning stages */
+.path-stage-map{display:grid;grid-template-columns:repeat(11,minmax(0,1fr));gap:7px;margin:12px 0 18px;padding:13px;border:1px solid var(--line,rgba(80,100,80,.14));border-radius:16px;background:var(--surface-soft,rgba(100,120,100,.05))}
+.path-stage-map-item{min-width:0;display:grid;justify-items:center;gap:5px}
+.path-stage-map-node{width:32px;height:32px;display:grid;place-items:center;border:1px solid var(--line,rgba(80,100,80,.2));border-radius:50%;background:var(--card,#fff);color:var(--muted,#777);font-size:11px;font-weight:800;font-variant-numeric:tabular-nums}
+.path-stage-map-item small{font-size:9px;color:var(--muted,#777);font-variant-numeric:tabular-nums}
+.path-stage-map-item.is-passed .path-stage-map-node{background:#2b9068;border-color:#2b9068;color:#fff}
+.path-stage-map-item.is-current .path-stage-map-node{background:var(--accent,#3b8064);border:2px solid color-mix(in srgb,var(--accent,#3b8064) 45%,white);color:#fff;box-shadow:0 0 0 3px color-mix(in srgb,var(--accent,#3b8064) 15%,transparent)}
+.path-stage-map-item.is-locked{opacity:.55}
+:root[data-theme="dark"] .path-stage-map{background:#202f25;border-color:#405747}
+:root[data-theme="dark"] .path-stage-map-node{background:#18231d;border-color:#405747;color:#c3d0c5}
+:root[data-theme="dark"] .path-stage-map-item.is-current .path-stage-map-node{background:#3d8062;color:#fff}
+:root[data-theme="dark"] .path-stage-map-item.is-passed .path-stage-map-node{background:#2b9068;color:#fff}
+@media(max-width:700px){.path-stage-map{grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;padding:12px 8px}.path-stage-map-node{width:34px;height:34px}}
+@media(max-width:360px){.path-stage-map{gap:7px}.path-stage-map-node{width:31px;height:31px}}
+
+
+/* Alternate Arabic-script recognition exercise */
+.path-exam-prompt-meaning{margin:18px 0 6px;text-align:center;font-size:20px;font-weight:750;line-height:1.5;color:var(--ink,#26372e)}
+.path-exam-options button .path-exam-option-arabic{font-family:"Noto Naskh Arabic","Amiri",serif;font-size:24px;line-height:1.5;direction:rtl}
+:root[data-theme="dark"] .path-exam-prompt-meaning{color:#e8eee9}

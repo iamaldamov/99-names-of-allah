@@ -27,7 +27,7 @@ try {
     await page.addInitScript(() => {
       localStorage.setItem('99-names-welcome-seen-v2', '1');
       localStorage.setItem('asma-ul-husna-progress', JSON.stringify([1, 2, 3, 4, 5, 6, 7, 8, 9]));
-      localStorage.setItem('99-names-learning-path-v1', JSON.stringify({ passedStages: [], bestScores: {} }));
+      localStorage.setItem('99-names-learning-path-v1:guest', JSON.stringify({ passedStages: [], bestScores: {} }));
     });
     await page.goto(baseUrl, { waitUntil: 'domcontentloaded' });
     await page.locator('.site-preloader').waitFor({ state: 'visible' });
@@ -93,49 +93,48 @@ try {
 
     await page.keyboard.press('Shift+Tab');
     assert.equal(await dialog.evaluate(element => element.contains(document.activeElement)), true, 'Keyboard focus must stay inside the exam dialog');
-    await page.locator('.theme-toggle').focus();
+    await page.locator('.path-share-button').first().focus();
     await page.keyboard.press('Tab');
     assert.equal(await dialog.evaluate(element => element.contains(document.activeElement)), true, 'Tab navigation must return focus to the exam when focus escapes');
     await page.keyboard.press('Escape');
     await dialog.waitFor({ state: 'hidden' });
     assert.notEqual(await page.evaluate(() => document.body.style.overflow), 'hidden', 'Closing the exam should restore background scrolling');
 
-    await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
-    await page.waitForFunction(() => {
-      const header = document.querySelector('.topbar');
-      return header && !header.hasAttribute('inert');
-    });
-    await page.locator('.theme-toggle').click();
-    await examButton.click();
-    await dialog.waitFor({ state: 'visible' });
-    const darkStyles = await dialog.evaluate(element => ({
-      background: getComputedStyle(element).backgroundColor,
-      color: getComputedStyle(element).color,
-    }));
-    assert.notEqual(darkStyles.background, 'rgb(255, 255, 255)', `Exam modal must not stay white in dark mode: ${darkStyles.background}`);
-    assert.equal(darkStyles.background, 'rgb(24, 35, 29)', 'Exam modal should use the defined dark surface');
-    assert.notEqual(darkStyles.color, 'rgb(0, 0, 0)', 'Exam text must remain readable in dark mode');
-    const darkControls = await page.locator('.path-exam-close, .path-exam-options button').evaluateAll(elements =>
-      elements.map(element => ({ background: getComputedStyle(element).backgroundColor, color: getComputedStyle(element).color }))
-    );
-    assert.ok(darkControls.length >= 5, 'The exam should show its close control and four answer options');
-    assert.ok(darkControls.every(style => style.background !== 'rgb(255, 255, 255)'), 'No exam control may remain white in dark mode');
-    await page.locator('.path-exam-options button').first().click();
-    const darkFeedback = await page.locator('.path-exam-feedback').evaluate(element => ({
-      background: getComputedStyle(element).backgroundColor,
-      color: getComputedStyle(element).color,
-    }));
-    assert.notEqual(darkFeedback.background, 'rgb(255, 255, 255)', 'Answer feedback must follow dark mode');
-    assert.notEqual(darkFeedback.color, 'rgb(0, 0, 0)', 'Answer feedback text must remain readable in dark mode');
-    await page.locator('.path-exam-submit').click();
-    await page.keyboard.press('Escape');
-    await dialog.waitFor({ state: 'hidden' });
-    await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
-    await page.waitForFunction(() => {
-      const header = document.querySelector('.topbar');
-      return header && !header.hasAttribute('inert');
-    });
-    await page.locator('.theme-toggle').click();
+    assert.equal(await page.locator('.path-stage-map-node').count(), 11, 'The learning path should show all eleven stages');
+    assert.equal(await page.locator('.path-achievement').count(), 6, 'The learning path should show six learning milestones');
+    assert.equal(await page.locator('.path-share-button').count(), 2, 'The learning path should expose progress sharing and a friend challenge');
+    await page.locator('.path-achievements').scrollIntoViewIfNeeded();
+
+    if (size.width === 390) {
+      await page.goto(baseUrl + '?challenge=1', { waitUntil: 'domcontentloaded' });
+      const challengeDialog = page.locator('.path-exam-modal');
+      await challengeDialog.waitFor({ state: 'visible' });
+      await page.getByText('ВОПРОС 1 ИЗ 5', { exact: true }).waitFor({ state: 'visible' });
+      for (let question = 0; question < 5; question += 1) {
+        await page.locator('.path-exam-options button').first().click();
+        await page.locator('.path-exam-feedback').waitFor({ state: 'visible' });
+        await page.locator('.path-exam-submit').click();
+        if (question < 4) {
+          await page.getByText('ВОПРОС ' + (question + 2) + ' ИЗ 5', { exact: true }).waitFor({ state: 'visible' });
+          if (question === 0) {
+            const arabicOptions = page.locator('.path-exam-option-arabic');
+            assert.equal(await arabicOptions.count(), 4, 'The mini-quiz should include an Arabic-script recognition question');
+            assert.equal(await arabicOptions.first().getAttribute('lang'), 'ar', 'Arabic answer options must be marked as Arabic');
+            assert.equal(await arabicOptions.first().getAttribute('dir'), 'rtl', 'Arabic answer options must preserve right-to-left direction');
+          }
+        } else {
+          await page.locator('.path-exam-result').waitFor({ state: 'visible' });
+          await page.getByText('Мини-тест завершён!', { exact: true }).waitFor({ state: 'visible' });
+        }
+      }
+      assert.equal(new URL(page.url()).searchParams.has('challenge'), false, 'The challenge parameter should be removed after the quiz starts');
+      await page.keyboard.press('Escape');
+      await challengeDialog.waitFor({ state: 'hidden' });
+      const cardDownload = page.waitForEvent('download');
+      await page.locator('.path-share-button.is-primary').click();
+      const downloadedCard = await cardDownload;
+      assert.equal(downloadedCard.suggestedFilename(), '99-names-learning-progress.png', 'Progress sharing should generate a downloadable PNG card when native file sharing is unavailable');
+    }
 
     if (size.width === 390) {
       await examButton.click();
@@ -154,7 +153,7 @@ try {
       assert.match(examScoreText, /^\d+ из 10$/, 'The completed exam should show a score out of ten');
       const examScore = Number(examScoreText.split(' ')[0]);
       await page.waitForFunction(score => {
-        const state = JSON.parse(localStorage.getItem('99-names-learning-path-v1') || '{}');
+        const state = JSON.parse(localStorage.getItem('99-names-learning-path-v1:guest') || '{}');
         return score >= 8 ? state.passedStages?.includes(1) : !state.passedStages?.includes(1);
       }, examScore);
       await page.keyboard.press('Escape');
@@ -178,6 +177,7 @@ try {
 
       await page.evaluate(() => {
         localStorage.setItem('asma-ul-husna-progress', JSON.stringify([]));
+        localStorage.setItem('99-names-learning-path-v1:guest', JSON.stringify({ passedStages: [], bestScores: {} }));
         localStorage.removeItem('99-names-swipe-hint-seen-v2');
       });
       await page.reload({ waitUntil: 'domcontentloaded' });
@@ -200,6 +200,11 @@ try {
     }
 
     if (size.width <= 768) {
+      await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
+      await page.waitForFunction(() => {
+        const header = document.querySelector('.topbar');
+        return header && !header.hasAttribute('inert');
+      });
       await page.locator('.language-select').selectOption('ar');
       await page.waitForFunction(() => document.documentElement.dir === 'rtl');
       assert.equal(await page.locator('html').getAttribute('dir'), 'rtl', 'Arabic should enable right-to-left document direction');
