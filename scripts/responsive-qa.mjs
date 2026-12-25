@@ -117,7 +117,10 @@ try {
         if (question < 4) {
           await page.getByText('ВОПРОС ' + (question + 2) + ' ИЗ 5', { exact: true }).waitFor({ state: 'visible' });
           if (question === 0) {
-            assert.equal(await page.locator('.path-exam-option-arabic').count(), 4, 'The mini-quiz should include an Arabic-script recognition question');
+            const arabicOptions = page.locator('.path-exam-option-arabic');
+            assert.equal(await arabicOptions.count(), 4, 'The mini-quiz should include an Arabic-script recognition question');
+            assert.equal(await arabicOptions.first().getAttribute('lang'), 'ar', 'Arabic answer options must be marked as Arabic');
+            assert.equal(await arabicOptions.first().getAttribute('dir'), 'rtl', 'Arabic answer options must preserve right-to-left direction');
           }
         } else {
           await page.locator('.path-exam-result').waitFor({ state: 'visible' });
