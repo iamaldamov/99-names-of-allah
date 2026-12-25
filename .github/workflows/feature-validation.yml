@@ -12,6 +12,10 @@ on:
       - feature/99-names-game-v2
   workflow_dispatch:
 
+concurrency:
+  group: feature-validation-${{ github.event.pull_request.head.ref || github.ref_name }}
+  cancel-in-progress: true
+
 permissions:
   contents: read
 
