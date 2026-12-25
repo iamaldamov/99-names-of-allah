@@ -336,7 +336,7 @@ export function GamifiedPath({ names, progress, onOpenName, onUnlockedNameLimit,
     const examQuestions = Array.from({ length: 10 }, (_, index) => {
       const correct = questionNames[index];
       const distractors = shuffled(stage.names.filter(name => name.id !== correct.id)).slice(0, 3);
-      const kind = index % 2 === 0 ? 'meaning' : 'arabic';
+      const kind: LessonQuestion['kind'] = index % 2 === 0 ? 'meaning' : 'arabic';
       return { nameId: correct.id, options: shuffled([correct, ...distractors]), kind };
     });
     onAnalyticsEvent('exam_started', { stage: stageId });
@@ -354,7 +354,7 @@ export function GamifiedPath({ names, progress, onOpenName, onUnlockedNameLimit,
     const questionNames = shuffled(names).slice(0, 5);
     const challengeQuestions = questionNames.map((correct, index) => {
       const distractors = shuffled(names.filter(name => name.id !== correct.id)).slice(0, 3);
-      const kind = Math.random() < 0.5 ? 'meaning' : 'arabic';
+      const kind: LessonQuestion['kind'] = index % 2 === 0 ? 'meaning' : 'arabic';
       return { nameId: correct.id, options: shuffled([correct, ...distractors]), kind };
     });
     onAnalyticsEvent('challenge_started', { questions: 5 });
