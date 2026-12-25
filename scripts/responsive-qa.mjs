@@ -116,6 +116,9 @@ try {
         await page.locator('.path-exam-submit').click();
         if (question < 4) {
           await page.getByText('ВОПРОС ' + (question + 2) + ' ИЗ 5', { exact: true }).waitFor({ state: 'visible' });
+          if (question === 0) {
+            assert.equal(await page.locator('.path-exam-option-arabic').count(), 4, 'The mini-quiz should include an Arabic-script recognition question');
+          }
         } else {
           await page.locator('.path-exam-result').waitFor({ state: 'visible' });
           await page.getByText('Мини-тест завершён!', { exact: true }).waitFor({ state: 'visible' });
