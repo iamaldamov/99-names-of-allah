@@ -1289,3 +1289,9 @@ input, select, textarea, .account-form input {
     padding: 15px;
   }
 }
+
+/* Keep secondary learning metrics available in the app, but out of the simplified home view. */
+.eyebrow,
+.daily-goal,
+.journey-dashboard,
+.analytics-consent { display: none !important; }
