@@ -564,7 +564,7 @@ export function GamifiedPath({ names, progress, onOpenName, onUnlockedNameLimit,
           <small className="path-overview-note">{t('Открыто этапов: {count} из 11', {count: unlockedCount})}</small>
         </div>
 
-        <div className="path-stage-map" aria-label={language === 'en' ? 'Eleven learning stages' : language === 'ar' ? 'مراحل التعلّم الإحدى عشرة' : language === 'ky' ? 'Үйрөнүүнүн 11 этабы' : language === 'kk' ? 'Оқудың 11 кезеңі' : '11 этапов обучения'}>
+        <div className="path-stage-map" role="list" aria-label={language === 'en' ? 'Eleven learning stages' : language === 'ar' ? 'مراحل التعلّم الإحدى عشرة' : language === 'ky' ? 'Үйрөнүүнүн 11 этабы' : language === 'kk' ? 'Оқудың 11 кезеңі' : '11 этапов обучения'}>
           {stages.map(stage => {
             const passed = pathState.passedStages.includes(stage.id);
             const current = stage.id === unlockedCount;
@@ -574,7 +574,7 @@ export function GamifiedPath({ names, progress, onOpenName, onUnlockedNameLimit,
                 ? (language === 'en' ? 'current' : language === 'ar' ? 'الحالية' : language === 'ky' ? 'учурдагы' : language === 'kk' ? 'ағымдағы' : 'текущий')
                 : (language === 'en' ? 'locked' : language === 'ar' ? 'مغلق' : language === 'ky' ? 'жабык' : language === 'kk' ? 'жабық' : 'закрыт');
             return (
-              <div className={'path-stage-map-item' + (passed ? ' is-passed' : current ? ' is-current' : ' is-locked')} key={stage.id} aria-label={(language === 'en' ? 'Stage ' : language === 'ar' ? 'المرحلة ' : language === 'ky' ? 'Этап ' : language === 'kk' ? 'Кезең ' : 'Этап ') + stage.id + ': ' + stateLabel}>
+              <div className={'path-stage-map-item' + (passed ? ' is-passed' : current ? ' is-current' : ' is-locked')} key={stage.id} role="listitem" aria-label={(language === 'en' ? 'Stage ' : language === 'ar' ? 'المرحلة ' : language === 'ky' ? 'Этап ' : language === 'kk' ? 'Кезең ' : 'Этап ') + stage.id + ': ' + stateLabel}>
                 <span className="path-stage-map-node">{passed ? <Check size={15} /> : stage.id}</span>
                 <small>{String(stage.id).padStart(2, '0')}</small>
               </div>
