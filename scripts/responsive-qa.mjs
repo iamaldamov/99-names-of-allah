@@ -27,7 +27,7 @@ try {
     await page.addInitScript(() => {
       localStorage.setItem('99-names-welcome-seen-v2', '1');
       localStorage.setItem('asma-ul-husna-progress', JSON.stringify([1, 2, 3, 4, 5, 6, 7, 8, 9]));
-      localStorage.setItem('99-names-learning-path-v1', JSON.stringify({ passedStages: [], bestScores: {} }));
+      localStorage.setItem('99-names-learning-path-v1:guest', JSON.stringify({ passedStages: [], bestScores: {} }));
     });
     await page.goto(baseUrl, { waitUntil: 'domcontentloaded' });
     await page.locator('.site-preloader').waitFor({ state: 'visible' });
@@ -153,7 +153,7 @@ try {
       assert.match(examScoreText, /^\d+ из 10$/, 'The completed exam should show a score out of ten');
       const examScore = Number(examScoreText.split(' ')[0]);
       await page.waitForFunction(score => {
-        const state = JSON.parse(localStorage.getItem('99-names-learning-path-v1') || '{}');
+        const state = JSON.parse(localStorage.getItem('99-names-learning-path-v1:guest') || '{}');
         return score >= 8 ? state.passedStages?.includes(1) : !state.passedStages?.includes(1);
       }, examScore);
       await page.keyboard.press('Escape');
@@ -177,7 +177,7 @@ try {
 
       await page.evaluate(() => {
         localStorage.setItem('asma-ul-husna-progress', JSON.stringify([]));
-        localStorage.setItem('99-names-learning-path-v1', JSON.stringify({ passedStages: [], bestScores: {} }));
+        localStorage.setItem('99-names-learning-path-v1:guest', JSON.stringify({ passedStages: [], bestScores: {} }));
         localStorage.removeItem('99-names-swipe-hint-seen-v2');
       });
       await page.reload({ waitUntil: 'domcontentloaded' });
