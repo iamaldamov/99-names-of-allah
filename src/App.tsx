@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { FormEvent, PointerEvent } from 'react';
 import type { SupabaseClient, User } from '@supabase/supabase-js';
-import { ArrowRight, BookOpen, Check, ChevronRight, LockKeyhole, LogOut, Mail, Share2, Sparkles, X, UserRound, Bookmark, Heart, Hand, Volume2, VolumeX, Moon, Sun } from 'lucide-react';
+import { ArrowRight, BookOpen, Check, ChevronRight, LockKeyhole, LogOut, Mail, Share2, X, UserRound, Bookmark, Heart, Hand, Volume2, VolumeX, Moon, Sun } from 'lucide-react';
 import { names as completeNames, studyPrinciples, coreReferences } from './data/names';
 import { getPronunciationAudioUrl } from './data/pronunciationAudio';
 import { GamifiedPath } from './GamifiedPath';
