@@ -265,7 +265,6 @@ export function GamifiedPath({ names, progress, onOpenName, onUnlockedNameLimit,
   onOpenName: (name: LearningName) => void;
   onUnlockedNameLimit: (limit: number) => void;
   onAnalyticsEvent: (event: string, properties?: Record<string, string | number | boolean>) => void;
-  getTransliteration: (nameId: number) => string;
   language: UiLanguage;
 }) {
   const t = (key: string, values: Record<string, string | number> = {}) => translate(language, key, values);
@@ -378,7 +377,6 @@ export function GamifiedPath({ names, progress, onOpenName, onUnlockedNameLimit,
           const stageLearned = stage.names.filter(name => progress.includes(name.id)).length;
           const isComplete = stage.id <= completedStageCountForDisplay;
           const isCurrent = stage.id === unlockedStageCount && !isComplete;
-          const isLocked = !isComplete && !isCurrent;
           const firstId = stage.names[0]?.id ?? ((stage.id - 1) * STAGE_SIZE + 1);
           const lastId = stage.names[stage.names.length - 1]?.id ?? (stage.id * STAGE_SIZE);
           return (
