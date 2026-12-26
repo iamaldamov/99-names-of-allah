@@ -1315,7 +1315,6 @@ export default function App() {
   const praiseTimeoutRef = useRef<number | null>(null);
   const [activeTab, setActiveTab] = useState<'all' | 'learned' | 'review' | 'favorites'>('all');
   const [visibleNamesCount, setVisibleNamesCount] = useState(12);
-  const [catalogOpen, setCatalogOpen] = useState(false);
   const [welcomeOpen, setWelcomeOpen] = useState(() => { try { return localStorage.getItem('99-names-welcome-seen-v2') !== '1'; } catch { return true; } });
   const [analyticsConsent, setAnalyticsConsent] = useState<'unknown' | 'granted' | 'denied'>(() => { try { const value = localStorage.getItem('99-names-analytics-consent-v1'); return value === 'granted' || value === 'denied' ? value : 'unknown'; } catch { return 'unknown'; } });
   useEffect(() => { if (analyticsConsent !== 'granted') return; initAnalytics(); trackAnalytics('app_opened'); }, [analyticsConsent]);
@@ -1712,7 +1711,7 @@ export default function App() {
         </div>
       </div>}
       <header className={`topbar simple-topbar${headerVisible ? '' : ' topbar-hidden'}`} aria-hidden={!headerVisible} inert={!headerVisible}>
-        <a className="topbar-brand" href="#home" aria-label={tr('99 имён Аллаха')}>
+        <a className="topbar-brand" href="#learning-path" aria-label={tr('99 имён Аллаха')}>
           <span className="brand-mark" aria-hidden="true">ر</span>
           <span>{tr('99 имён Аллаха')}</span>
         </a>
@@ -1736,24 +1735,19 @@ export default function App() {
         </div>
       </aside>}
 
-      <section className="hero reveal" id="home">
-        <h1 className="text-enter">{tr('Познакомься с именами')}</h1>
-        <div className="hero-actions">
-          <button className="primary-button" data-feedback onClick={() => { const next = names.find(name => name.id <= unlockedNameLimit && !progress.includes(name.id)) ?? names[0]; if (next) setSelected(next); }}>{tr('Начать обучение')} <ArrowRight size={17}/></button>
-          <button className="hero-secondary-button" data-feedback onClick={() => { setCatalogOpen(true); window.setTimeout(() => document.getElementById('learning')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 0); }}>{tr('Открыть каталог имён')}</button>
-        </div>
-        
-      </section>
+      <GamifiedPath names={names} progress={progress} language={language} onUnlockedNameLimit={setUnlockedNameLimit} onAnalyticsEvent={trackAnalytics} onOpenName={(name) => { const lessonStart = Math.floor((name.id - 1) / 3) * 3 + 1; setSwipeRange({ min: lessonStart, max: Math.min(lessonStart + 2, 99) }); setError(''); setSelected(names.find(item => item.id === name.id) ?? null); }} />
 
-
-
-      <GamifiedPath names={names} progress={progress} language={language} getTransliteration={(nameId) => { const name = names.find(item => item.id === nameId); return name ? shownTransliteration(name) : ''; }} onUnlockedNameLimit={setUnlockedNameLimit} onAnalyticsEvent={trackAnalytics} onOpenName={(name) => { const lessonStart = Math.floor((name.id - 1) / 3) * 3 + 1; setSwipeRange({ min: lessonStart, max: Math.min(lessonStart + 2, 99) }); setError(''); setSelected(names.find(item => item.id === name.id) ?? null); }} />
-
-      <section className="learning-section reveal" id="learning">
+      <details className="secondary-sections reveal">
+        <summary className="secondary-sections-summary">
+          <span><b>{tr('Дополнительно')}</b><small>{tr('Повторение, источники и помощь')}</small></span>
+          <ChevronRight size={18}/>
+        </summary>
+        <div className="secondary-sections-content">
+        <details className="compact-details secondary-detail catalog-detail">
+          <summary><span><b>{tr('Открыть каталог имён')}</b><small>{tr('Все 99')}</small></span><ChevronRight size={18}/></summary>
+          <section className="learning-section reveal" id="learning">
         <div className="section-heading"><div><span className="muted-label">{tr('ПЕРВЫЕ ШАГИ')}</span><h2>{tr('Изучай имена по порядку')}</h2></div><span className="section-total">{names.length} имён <ChevronRight size={15}/></span></div>{language !== 'ru' && <p className="content-language-note">{tr('Переводы значений и объяснения имён пока доступны на русском языке.')}</p>}
-        {!catalogOpen && <button className="show-more-names catalog-toggle" onClick={() => setCatalogOpen(true)}>{tr('Открыть каталог имён')} <ArrowRight size={15}/></button>}
-        {catalogOpen && <div className="name-list">
-          <button className="catalog-close" onClick={() => setCatalogOpen(false)}>{tr('Свернуть каталог')} <X size={14}/></button>
+        <div className="name-list">
           <div className="course-tools"><input className="name-search" aria-label={tr("Поиск имени")} value={search} onChange={e => {setSearch(e.target.value);setVisibleNamesCount(12);}} placeholder={tr('Найти имя, перевод или транскрипцию…')}/><div className="filter-tabs"><button className={activeTab === 'all' ? 'active' : ''} onClick={() => {setActiveTab('all');setVisibleNamesCount(12);}}>{tr('Все 99')}</button><button className={activeTab === 'review' ? 'active' : ''} onClick={() => {setActiveTab('review');setVisibleNamesCount(12);}}>{tr('Повторить')}</button><button className={activeTab === 'favorites' ? 'active' : ''} onClick={() => {setActiveTab('favorites');setVisibleNamesCount(12);}}>{tr('Избранное')} ({favorites.length})</button></div></div>
           {visibleNames.map(name => <button className="name-row" data-feedback key={name.id} onClick={() => setSelected(name)}>
             <span className="name-number">{String(name.id).padStart(2,'0')}</span><span className="name-arabic" lang="ar" dir="rtl">{name.arabic}</span>
@@ -1762,19 +1756,12 @@ export default function App() {
           </button>)}
           {displayedNames.length === 0 && <p className="empty-results">{tr('Ничего не найдено. Попробуй изменить запрос или фильтр.')}</p>}
           {displayedNames.length > visibleNames.length && <button className="show-more-names" onClick={() => setVisibleNamesCount(count => count + 12)}>{tr('Показать ещё имена')} ({displayedNames.length - visibleNames.length})</button>}
-          {unlockedNameLimit < 99 && <button className="locked-row locked-row-button" onClick={() => document.getElementById('learning-path')?.scrollIntoView({ behavior: 'smooth', block: 'start' })}>
-            <span className="lock-circle"><LockKeyhole size={16}/></span><span><b>{tr('Следующие имена закрыты')}</b><small>{tr('Пройди итоговый экзамен, чтобы открыть следующий этап')}</small></span><span className="locked-count">ещё {99 - unlockedNameLimit}</span>
-          </button>}
-        </div>}
+
+        </div>
         {!supabaseClient && !import.meta.env.VITE_SUPABASE_URL && <p className="setup-warning">{tr("Сервис аккаунтов пока не подключён к опубликованной версии сайта.")}</p>}
       </section>
+        </details>
 
-      <details className="secondary-sections reveal">
-        <summary className="secondary-sections-summary">
-          <span><b>{tr('Дополнительно')}</b><small>{tr('Повторение, источники и помощь')}</small></span>
-          <ChevronRight size={18}/>
-        </summary>
-        <div className="secondary-sections-content">
       <details className="compact-details secondary-detail"><summary><span><b>{tr('Повторение и запоминание')}</b><small>{dueReviewIds.length ? dueReviewIds.length + ' ' + (language === 'en' ? 'Names due for review' : language === 'ar' ? 'أسماء بانتظار المراجعة' : language === 'ky' ? 'ысым кайталоону күтөт' : language === 'kk' ? 'есім қайталауды күтуде' : 'имён ждут повторения') : tr('Интервальные повторения помогут закрепить знания')}</small></span><ChevronRight size={18}/></summary><section className="review-system-section">
         <div className="review-system-intro"><span className="muted-label">{tr('ИНТЕРВАЛЬНОЕ ПОВТОРЕНИЕ')}</span><h2>{tr('Запоминай надолго')}</h2><p>{tr('После изучения имя попадает в очередь повторения. Если вспомнил правильно — следующий интервал увеличивается. Если забыл — имя вернётся через 10 минут.')}</p></div>
         <div className="review-stats"><div><b>{dueReviewIds.length}</b><span>{tr('пора повторить')}</span></div><div><b>{Object.keys(reviewData).length}</b><span>{tr('в расписании')}</span></div><div><b>{Object.values(reviewData).reduce((sum,item)=>sum+item.correct,0)}</b><span>{tr('успешных повторений')}</span></div></div>

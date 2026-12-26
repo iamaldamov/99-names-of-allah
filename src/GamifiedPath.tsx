@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Award, BookOpen, Check, ChevronRight, LockKeyhole, RotateCcw, Sparkles, Trophy, X } from 'lucide-react';
+import { Award, BookOpen, Check, ChevronRight, LockKeyhole, Sparkles } from 'lucide-react';
 import './gamified-path.css';
 
 type LearningName = {
@@ -7,11 +7,6 @@ type LearningName = {
   arabic: string;
   transliteration: string;
   translation: string;
-};
-
-type LessonQuestion = {
-  nameId: number;
-  options: LearningName[];
 };
 
 type UiLanguage = 'ru' | 'ky' | 'kk' | 'en' | 'ar';
@@ -25,7 +20,7 @@ const messages: Record<Exclude<UiLanguage, 'ru'>, Record<string, string>> = {
   "en": {
     "ОБУЧЕНИЕ ПО ЭТАПАМ": "LEARNING PATH",
     "Твой путь изучения": "Your learning journey",
-    "Двигайся постепенно: три коротких урока, затем проверка знаний.": "Move step by step: three short lessons, followed by a knowledge check.",
+    "Изучи 3 имени — откроется следующий шаг. Заверши 9 имён, чтобы открыть новый этап.": "Learn three Names at a time. Finish nine to unlock the next stage.",
     "Всего баллов: {xp}": "Total points: {xp}",
     "Всего баллов": "TOTAL POINTS",
     "ТЕКУЩИЙ ЭТАП": "CURRENT STAGE",
@@ -77,7 +72,7 @@ const messages: Record<Exclude<UiLanguage, 'ru'>, Record<string, string>> = {
   "ky": {
     "ОБУЧЕНИЕ ПО ЭТАПАМ": "ЭТАПТАР БОЮНЧА ҮЙРӨНҮҮ",
     "Твой путь изучения": "Үйрөнүү жолуң",
-    "Двигайся постепенно: три коротких урока, затем проверка знаний.": "Акырындык менен үйрөн: үч кыска сабак, андан кийин билимди текшерүү.",
+    "Изучи 3 имени — откроется следующий шаг. Заверши 9 имён, чтобы открыть новый этап.": "Бир учурда үч ысымды үйрөн. Тогуз ысымды бүтүрүп, кийинки этапты ач.",
     "Всего баллов: {xp}": "Жалпы упай: {xp}",
     "Всего баллов": "ЖАЛПЫ УПАЙ",
     "ТЕКУЩИЙ ЭТАП": "УЧУРДАГЫ ЭТАП",
@@ -129,7 +124,7 @@ const messages: Record<Exclude<UiLanguage, 'ru'>, Record<string, string>> = {
   "kk": {
     "ОБУЧЕНИЕ ПО ЭТАПАМ": "КЕЗЕҢДЕР БОЙЫНША ОҚУ",
     "Твой путь изучения": "Сенің оқу жолың",
-    "Двигайся постепенно: три коротких урока, затем проверка знаний.": "Біртіндеп үйрен: үш қысқа сабақ, содан кейін білімді тексеру.",
+    "Изучи 3 имени — откроется следующий шаг. Заверши 9 имён, чтобы открыть новый этап.": "Бір уақытта үш есімді үйрен. Тоғыз есімді аяқтап, келесі кезеңді аш.",
     "Всего баллов: {xp}": "Жалпы ұпай: {xp}",
     "Всего баллов": "ЖАЛПЫ ҰПАЙ",
     "ТЕКУЩИЙ ЭТАП": "АҒЫМДАҒЫ КЕЗЕҢ",
@@ -181,7 +176,7 @@ const messages: Record<Exclude<UiLanguage, 'ru'>, Record<string, string>> = {
   "ar": {
     "ОБУЧЕНИЕ ПО ЭТАПАМ": "مسار التعلّم",
     "Твой путь изучения": "رحلتك في التعلّم",
-    "Двигайся постепенно: три коротких урока, затем проверка знаний.": "تقدّم تدريجيًا: ثلاثة دروس قصيرة، ثم اختبار للمعرفة.",
+    "Изучи 3 имени — откроется следующий шаг. Заверши 9 имён, чтобы открыть новый этап.": "تعلّم ثلاثة أسماء في كل خطوة، وأكمل تسعة أسماء لفتح المرحلة التالية.",
     "Всего баллов: {xp}": "إجمالي النقاط: {xp}",
     "Всего баллов": "إجمالي النقاط",
     "Набрано {xp} игровых очков опыта": "تم جمع {xp} من نقاط الخبرة",
@@ -242,7 +237,6 @@ function translate(language: UiLanguage, key: string, values: Record<string, str
 const STORAGE_KEY = '99-names-learning-path-v1';
 const STAGE_SIZE = 9;
 const LESSON_SIZE = 3;
-const PASS_SCORE = 8;
 
 function readPathState(): PathState {
   try {
@@ -265,41 +259,16 @@ function readPathState(): PathState {
   }
 }
 
-function shuffled<T,>(items: T[]): T[] {
-  const result = [...items];
-  for (let i = result.length - 1; i > 0; i -= 1) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [result[i], result[j]] = [result[j], result[i]];
-  }
-  return result;
-}
-
-export function GamifiedPath({ names, progress, onOpenName, onUnlockedNameLimit, onAnalyticsEvent, getTransliteration, language }: {
+export function GamifiedPath({ names, progress, onOpenName, onUnlockedNameLimit, onAnalyticsEvent, language }: {
   names: LearningName[];
   progress: number[];
   onOpenName: (name: LearningName) => void;
   onUnlockedNameLimit: (limit: number) => void;
   onAnalyticsEvent: (event: string, properties?: Record<string, string | number | boolean>) => void;
-  getTransliteration: (nameId: number) => string;
   language: UiLanguage;
 }) {
   const t = (key: string, values: Record<string, string | number> = {}) => translate(language, key, values);
   const [pathState, setPathState] = useState<PathState>(readPathState);
-  const [examStage, setExamStage] = useState<number | null>(null);
-  const [questions, setQuestions] = useState<LessonQuestion[]>([]);
-  const [questionIndex, setQuestionIndex] = useState(0);
-  const [answer, setAnswer] = useState<number | null>(null);
-  const [checked, setChecked] = useState(false);
-  const [score, setScore] = useState(0);
-  const [result, setResult] = useState<number | null>(null);
-  const examDialogRef = useRef<HTMLElement | null>(null);
-
-  useEffect(() => {
-    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(pathState)); } catch { /* Local progress remains usable for this session. */ }
-  }, [pathState]);
-
-  const unlockedCount = Math.min(11, pathState.passedStages.length + 1);
-  useEffect(() => { onUnlockedNameLimit(unlockedCount * STAGE_SIZE); }, [unlockedCount, onUnlockedNameLimit]);
 
   const stages = useMemo(() => Array.from({ length: 11 }, (_, index) => {
     const id = index + 1;
@@ -308,242 +277,163 @@ export function GamifiedPath({ names, progress, onOpenName, onUnlockedNameLimit,
     return { id, names: stageNames, lessons };
   }), [names]);
 
+  const learnedCount = names.filter(name => progress.includes(name.id)).length;
+  const completedStageCount = useMemo(() => {
+    let count = 0;
+    for (const stage of stages) {
+      if (stage.names.length === STAGE_SIZE && stage.names.every(name => progress.includes(name.id))) count += 1;
+      else break;
+    }
+    return count;
+  }, [stages, progress]);
+  const completedStageCountForDisplay = Math.max(completedStageCount, pathState.passedStages.length);
+  const unlockedStageCount = Math.min(11, Math.max(1, completedStageCountForDisplay + 1));
   const completedLessons = stages.reduce((total, stage) =>
     total + stage.lessons.filter(lesson => lesson.length === LESSON_SIZE && lesson.every(name => progress.includes(name.id))).length, 0);
-  const xp = completedLessons * 5 + pathState.passedStages.length * 20;
-  const activeStage = stages.find(stage => stage.id === unlockedCount) ?? stages[0];
-  const currentQuestion = questions[questionIndex];
-  const currentName = names.find(name => name.id === currentQuestion?.nameId);
-  const currentCorrect = currentQuestion?.options.find(option => option.id === currentQuestion.nameId);
-
-  const startExam = (stageId: number) => {
-    const stage = stages.find(item => item.id === stageId);
-    if (!stage || stage.names.length !== STAGE_SIZE || !stage.names.every(name => progress.includes(name.id))) return;
-    const pool = shuffled(stage.names);
-    // Nine names make ten questions, so repeat one randomly rather than always repeating question one.
-    const questionNames = shuffled([...pool, pool[Math.floor(Math.random() * pool.length)]]);
-    const examQuestions = Array.from({ length: 10 }, (_, index) => {
-      const correct = questionNames[index];
-      const distractors = shuffled(stage.names.filter(name => name.id !== correct.id)).slice(0, 3);
-      return { nameId: correct.id, options: shuffled([correct, ...distractors]) };
-    });
-    onAnalyticsEvent('exam_started', { stage: stageId });
-    setExamStage(stageId);
-    setQuestions(examQuestions);
-    setQuestionIndex(0);
-    setAnswer(null);
-    setChecked(false);
-    setScore(0);
-    setResult(null);
-  };
-
-  const selectAnswer = (optionId: number) => {
-    if (!currentQuestion || checked) return;
-    onAnalyticsEvent('exam_answered', { stage: examStage ?? 0, correct: optionId === currentQuestion.nameId });
-    setAnswer(optionId);
-    setChecked(true);
-  };
-
-  const nextQuestion = () => {
-    if (!currentQuestion || answer === null) return;
-    const nextScore = score + (answer === currentQuestion.nameId ? 1 : 0);
-    setScore(nextScore);
-    if (questionIndex === questions.length - 1) {
-      setResult(nextScore);
-      if (examStage !== null) {
-        const passed = nextScore >= PASS_SCORE;
-        onAnalyticsEvent('exam_completed', { stage: examStage, score: nextScore, passed });
-        if (passed && !pathState.passedStages.includes(examStage)) onAnalyticsEvent('stage_unlocked', { stage: examStage + 1 });
-        setPathState(old => ({
-          passedStages: nextScore >= PASS_SCORE && !old.passedStages.includes(examStage)
-            ? [...old.passedStages, examStage]
-            : old.passedStages,
-          bestScores: { ...old.bestScores, [examStage]: Math.max(old.bestScores[examStage] ?? 0, nextScore) },
-        }));
-      }
-      return;
-    }
-    setQuestionIndex(index => index + 1);
-    setAnswer(null);
-    setChecked(false);
-  };
-
-  const closeExam = () => {
-    setExamStage(null);
-    setQuestions([]);
-    setResult(null);
-  };
+  const xp = completedLessons * 5 + completedStageCountForDisplay * 20;
+  const previousCompletedRef = useRef(completedStageCount);
 
   useEffect(() => {
-    if (examStage === null) return;
-    const previousOverflow = document.body.style.overflow;
-    const previouslyFocused = document.activeElement instanceof HTMLElement ? document.activeElement : null;
-    const dialog = examDialogRef.current;
-    const getFocusable = () => dialog
-      ? Array.from(dialog.querySelectorAll<HTMLElement>('button:not(:disabled), a[href], input:not(:disabled), select:not(:disabled), textarea:not(:disabled), [tabindex]:not([tabindex="-1"])'))
-          .filter(element => element.getAttribute('aria-hidden') !== 'true')
-      : [];
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') {
-        event.preventDefault();
-        closeExam();
-        return;
-      }
-      if (event.key !== 'Tab') return;
-      const focusable = getFocusable();
-      if (!focusable.length) {
-        event.preventDefault();
-        dialog?.focus();
-        return;
-      }
-      const first = focusable[0];
-      const last = focusable[focusable.length - 1];
-      const focusIsOutsideDialog = !dialog?.contains(document.activeElement);
-      if (focusIsOutsideDialog) {
-        event.preventDefault();
-        (event.shiftKey ? last : first).focus();
-      } else if (event.shiftKey && document.activeElement === first) {
-        event.preventDefault();
-        last.focus();
-      } else if (!event.shiftKey && document.activeElement === last) {
-        event.preventDefault();
-        first.focus();
-      }
-    };
-    document.body.style.overflow = 'hidden';
-    window.addEventListener('keydown', handleKeyDown);
-    const focusFrame = window.requestAnimationFrame(() => {
-      const initialTarget = dialog?.querySelector<HTMLElement>('.path-exam-close') ?? dialog;
-      initialTarget?.focus();
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(pathState)); } catch { /* Local progress remains usable for this session. */ }
+  }, [pathState]);
+
+  useEffect(() => {
+    if (completedStageCount <= pathState.passedStages.length) return;
+    setPathState(current => {
+      const completed = Math.max(current.passedStages.length, completedStageCount);
+      return {
+        ...current,
+        passedStages: Array.from({ length: completed }, (_, index) => index + 1),
+      };
     });
-    return () => {
-      document.body.style.overflow = previousOverflow;
-      window.removeEventListener('keydown', handleKeyDown);
-      window.cancelAnimationFrame(focusFrame);
-      previouslyFocused?.focus();
-    };
-  }, [examStage]);
+  }, [completedStageCount, pathState.passedStages.length]);
+
+  useEffect(() => {
+    onUnlockedNameLimit(unlockedStageCount * STAGE_SIZE);
+  }, [unlockedStageCount, onUnlockedNameLimit]);
+
+  useEffect(() => {
+    if (completedStageCount > previousCompletedRef.current) {
+      for (let stage = previousCompletedRef.current + 1; stage <= completedStageCount; stage += 1) {
+        onAnalyticsEvent('stage_unlocked', { stage: stage + 1 });
+      }
+    }
+    previousCompletedRef.current = completedStageCount;
+  }, [completedStageCount, onAnalyticsEvent]);
+
+  const totalLabel: Record<UiLanguage, string> = {
+    ru: 'ИЗ 99 ИМЁН',
+    en: 'OF 99 NAMES',
+    ky: '99 ЫСЫМДЫН ИЧИНЕН',
+    kk: '99 ЕСІМНІҢ ІШІНЕН',
+    ar: 'من ٩٩ اسمًا',
+  };
+  const courseComplete = learnedCount === names.length && names.length === 99;
+  const openLesson = (stageId: number, lessonIndex: number, lesson: LearningName[]) => {
+    const nextName = lesson.find(name => !progress.includes(name.id)) ?? lesson[0];
+    if (!nextName) return;
+    onAnalyticsEvent('learning_step_opened', { stage: stageId, lesson: lessonIndex + 1 });
+    onOpenName(nextName);
+  };
 
   return (
-    <>
-      <section className="learning-path reveal" lang={language} dir={language === 'ar' ? 'rtl' : 'ltr'} id="learning-path" aria-labelledby="learning-path-title">
-        <div className="learning-path-heading">
-          <div>
-            <span className="muted-label">{t('ОБУЧЕНИЕ ПО ЭТАПАМ')}</span>
-            <h2 id="learning-path-title">{t('Твой путь изучения')}</h2>
-            <p>{t('Двигайся постепенно: три коротких урока, затем проверка знаний.')}</p>
-          </div>
-          <div className="path-xp" aria-label={t('Всего баллов: {xp}', {xp})}>
-            <Sparkles size={17} />
-            <b>{xp}</b>
-            <small>{t('Всего баллов')}</small>
-          </div>
+    <section className="learning-path reveal" lang={language} dir={language === 'ar' ? 'rtl' : 'ltr'} id="learning-path" aria-labelledby="learning-path-title">
+      <div className="learning-path-heading">
+        <div>
+          <span className="muted-label">{t('ОБУЧЕНИЕ ПО ЭТАПАМ')}</span>
+          <h2 id="learning-path-title">{t('Твой путь изучения')}</h2>
+          <p>{t('Изучи 3 имени — откроется следующий шаг. Заверши 9 имён, чтобы открыть новый этап.')}</p>
         </div>
+      </div>
 
-        <article className="path-stage-card path-current-card">
-          <div className="path-stage-top">
-            <span className="path-stage-number">{pathState.passedStages.includes(activeStage.id) ? <Check size={17} /> : String(activeStage.id).padStart(2, '0')}</span>
-            <div className="path-stage-title">
-              <span>{t('ТВОЙ ТЕКУЩИЙ ЭТАП')}</span>
-              <h3>{t('Этап {id}', {id: activeStage.id})}</h3>
-            </div>
-            <span className="path-stage-count">{activeStage.names.filter(name => progress.includes(name.id)).length}/9</span>
-          </div>
-          <div className="path-stage-progress"><span style={{ width: `${(activeStage.names.filter(name => progress.includes(name.id)).length / 9) * 100}%` }} /></div>
-          <div className="path-lessons">
-            {activeStage.lessons.map((lesson, lessonIndex) => {
-              const done = lesson.length === LESSON_SIZE && lesson.every(name => progress.includes(name.id));
-              const previousDone = lessonIndex === 0 || activeStage.lessons[lessonIndex - 1].every(name => progress.includes(name.id));
-              const available = previousDone && lesson.length > 0;
-              const nextName = lesson.find(name => !progress.includes(name.id)) ?? lesson[0];
-              return (
-                <button type="button" key={lessonIndex} className={`path-lesson${done ? ' is-done' : ''}`} disabled={!available || !nextName} onClick={() => nextName && onOpenName(nextName)} aria-label={t('Урок {id}, {status}', {id: lessonIndex + 1, status: done ? 'пройден' : available ? 'открыть' : 'закрыт'})}>
-                  <span className="path-lesson-icon">{done ? <Check size={15} /> : available ? <BookOpen size={15} /> : <LockKeyhole size={14} />}</span>
-                  <span><b>{t('Урок {id}', {id: lessonIndex + 1})}</b><small>{done ? t('Завершён · 3 имени') : available ? t('{count}/3 изучено', {count: lesson.filter(name => progress.includes(name.id)).length}) : t('Сначала заверши предыдущий')}</small></span>
-                  {available && !done && <ChevronRight size={16} />}
-                </button>
-              );
-            })}
-          </div>
-          <div className="path-stage-footer">
-            {pathState.passedStages.includes(activeStage.id) ? (
-              <span className="path-passed-label"><Check size={15} /> {t('Экзамен пройден · лучший результат {score}/10', {score: pathState.bestScores[activeStage.id] ?? PASS_SCORE})}</span>
-            ) : (
-              <button type="button" className="path-exam-button" disabled={!activeStage.names.every(name => progress.includes(name.id))} onClick={() => startExam(activeStage.id)}>
-                <Trophy size={16} /> {activeStage.names.every(name => progress.includes(name.id)) ? t('Начать итоговый экзамен') : t('До экзамена: изучи ещё {count}', {count: STAGE_SIZE - activeStage.names.filter(name => progress.includes(name.id)).length})}
-              </button>
-            )}
-          </div>
-        </article>
-      </section>
+      <div className="path-game-summary">
+        <div className="path-game-total">
+          <strong>{learnedCount}<span> / {names.length}</span></strong>
+          <small>{totalLabel[language]}</small>
+          <div className="path-game-total-track" aria-hidden="true"><span style={{ width: (learnedCount / Math.max(1, names.length)) * 100 + '%' }} /></div>
+        </div>
+        <div className="path-xp" aria-label={t('Всего баллов: {xp}', { xp })}>
+          <Sparkles size={17} />
+          <b>{xp}</b>
+          <small>{t('Всего баллов')}</small>
+        </div>
+      </div>
 
-      {examStage !== null && (
-        <div className="path-exam-backdrop" role="presentation" onMouseDown={event => { if (event.target === event.currentTarget) closeExam(); }}>
-          <section ref={examDialogRef} className="path-exam-modal" role="dialog" tabIndex={-1} aria-modal="true" aria-labelledby="path-exam-title">
-            <button className="path-exam-close" type="button" onClick={closeExam} aria-label={t('Закрыть экзамен')}><X size={19} /></button>
-            {result === null ? (
-              <>
-                <span className="muted-label">{t('ИТОГОВАЯ ПРОВЕРКА · ЭТАП {id}', {id: examStage})}</span>
-                <h2 id="path-exam-title">{t('Проверь, что запомнил')}</h2>
-                <p className="path-exam-intro">{t('10 вопросов по изученным именам. Для открытия следующего этапа нужно ответить правильно минимум на 8.')}</p>
-                <div className="path-exam-progress"><span style={{ width: `${((questionIndex + 1) / questions.length) * 100}%` }} /></div>
-                <p className="path-exam-encouragement" role="status">
-                  {language === 'en' ? 'Take your time. Every question is a step towards knowledge.'
-                    : language === 'ky' ? 'Шашпа. Ар бир суроо — билимге карай кадам.'
-                    : language === 'kk' ? 'Асықпа. Әр сұрақ — білімге қарай жасалған қадам.'
-                    : language === 'ar' ? 'تأنَّ، فكل سؤال خطوة نحو العلم.'
-                    : 'Не торопись. Каждый вопрос — шаг к знаниям.'}
-                </p>
-                <div className="path-exam-meta"><span>{t('ВОПРОС {current} ИЗ 10', {current: questionIndex + 1})}</span><span>{t('{count} правильных', {count: score})}</span></div>
-                {currentQuestion && (
-                  <>
-                    <div className="path-exam-arabic" lang="ar" dir="rtl">{currentName?.arabic}</div>
-                    <p className="path-exam-translit" dir="auto">{currentName ? getTransliteration(currentName.id) : ''}</p>
-                    <h3 className="path-exam-question">{t('Какое значение соответствует этому имени?')}</h3>
-                    <div className="path-exam-options">
-                      {currentQuestion.options.map(option => (
-                        <button
-                          type="button"
-                          key={option.id}
-                          disabled={checked}
-                          className={checked && option.id === currentQuestion.nameId ? 'is-correct' : checked && option.id === answer ? 'is-wrong' : answer === option.id ? 'is-selected' : ''}
-                          onClick={() => selectAnswer(option.id)}
-                        >
-                          <span dir="auto" lang="ru">{option.translation}</span>
-                          {checked && option.id === currentQuestion.nameId && <Check size={17} />}
-                        </button>
-                      ))}
-                    </div>
-                    {checked && (
-                      <p dir="auto" className={answer === currentQuestion.nameId ? 'path-exam-feedback is-correct' : 'path-exam-feedback is-wrong'}>
-                        {answer === currentQuestion.nameId ? t('Верно! Продолжай.') : t('Правильный ответ: {answer}.', {answer: currentCorrect?.translation ?? 'см. карточку имени'})}
-                      </p>
-                    )}
-                    {checked && (
-                      <button className="path-exam-submit" type="button" onClick={nextQuestion}>
-                        {questionIndex === 9 ? t('Завершить экзамен') : t('Следующий вопрос')}
-                        <ChevronRight size={17} />
-                      </button>
-                    )}
-                  </>
-                )}
-              </>
-            ) : (
-              <div className="path-exam-result">
-                <div className="path-result-icon">{result >= PASS_SCORE ? <Trophy size={30} /> : <RotateCcw size={28} />}</div>
-                <span className="muted-label">{t('РЕЗУЛЬТАТ ЭКЗАМЕНА')}</span>
-                <h2 id="path-exam-title">{result >= PASS_SCORE ? t('Этап пройден!') : t('Попробуй ещё раз')}</h2>
-                <strong>{t('{score} из 10', {score: result})}</strong>
-                <p>{result >= PASS_SCORE ? (examStage === 11 ? t('Ты завершил все 11 этапов обучения.') : t('Отличная работа. Следующий этап теперь открыт.')) : t('Для открытия следующего этапа нужно набрать не менее 8 правильных ответов. Прогресс уроков сохранён.')}</p>
-                {result >= PASS_SCORE && <div className="path-unlocked-message"><Award size={18} /> {examStage === 11 ? t('Все этапы завершены · +20 XP') : t('Следующий этап открыт · +20 XP')}</div>}
-                <button className="path-exam-submit" type="button" onClick={result >= PASS_SCORE ? closeExam : () => startExam(examStage!)}>
-                  {result >= PASS_SCORE ? t('Продолжить обучение') : t('Пересдать экзамен')} <ChevronRight size={17} />
-                </button>
-              </div>
-            )}
-          </section>
+      {completedStageCountForDisplay > 0 && !courseComplete && (
+        <div className="path-unlocked-banner" role="status">
+          <Award size={18} />
+          <span>{t('Отличная работа. Следующий этап теперь открыт.')}</span>
         </div>
       )}
-    </>
+      {courseComplete && (
+        <div className="path-unlocked-banner path-course-complete" role="status">
+          <Award size={20} />
+          <span>{t('Ты завершил все 11 этапов обучения.')}</span>
+        </div>
+      )}
+
+      <div className="path-map" aria-label={t('Твой путь изучения')}>
+        {stages.map(stage => {
+          const stageLearned = stage.names.filter(name => progress.includes(name.id)).length;
+          const isComplete = stage.id <= completedStageCountForDisplay;
+          const isCurrent = stage.id === unlockedStageCount && !isComplete;
+          const firstId = stage.names[0]?.id ?? ((stage.id - 1) * STAGE_SIZE + 1);
+          const lastId = stage.names[stage.names.length - 1]?.id ?? (stage.id * STAGE_SIZE);
+          return (
+            <article
+              key={stage.id}
+              data-stage={stage.id}
+              className={'path-map-stage' + (isComplete ? ' is-complete' : isCurrent ? ' is-current' : ' is-locked')}
+            >
+              <div className="path-map-marker" aria-hidden="true">
+                {isComplete ? <Check size={18} /> : isCurrent ? String(stage.id).padStart(2, '0') : <LockKeyhole size={15} />}
+              </div>
+              <div className="path-map-card">
+                <div className="path-map-stage-top">
+                  <div className="path-map-stage-heading">
+                    <span className="path-map-kicker">{isComplete ? t('ЭТАП ЗАВЕРШЁН') : isCurrent ? t('ТВОЙ ТЕКУЩИЙ ЭТАП') : t('ПОКА ЗАКРЫТ')}</span>
+                    <h3>{t('Этап {id}', { id: stage.id })}</h3>
+                  </div>
+                  <span className="path-map-range">{firstId}–{lastId}</span>
+                  <span className="path-map-count">{stageLearned}/9</span>
+                </div>
+
+                {isCurrent ? (
+                  <div className="path-map-lessons">
+                    {stage.lessons.map((lesson, lessonIndex) => {
+                      const done = lesson.length === LESSON_SIZE && lesson.every(name => progress.includes(name.id));
+                      const previousDone = lessonIndex === 0 || stage.lessons[lessonIndex - 1].every(name => progress.includes(name.id));
+                      const available = previousDone && lesson.length > 0;
+                      const status = done ? 'пройден' : available ? 'открыть' : 'закрыт';
+                      return (
+                        <button
+                          type="button"
+                          key={lessonIndex}
+                          className={'path-lesson' + (done ? ' is-done' : '')}
+                          disabled={!available}
+                          onClick={() => available && openLesson(stage.id, lessonIndex, lesson)}
+                          aria-label={t('Урок {id}, {status}', { id: lessonIndex + 1, status })}
+                        >
+                          <span className="path-lesson-icon">{done ? <Check size={16} /> : available ? <BookOpen size={16} /> : <LockKeyhole size={14} />}</span>
+                          <span className="path-lesson-copy">
+                            <b>{t('Урок {id}', { id: lessonIndex + 1 })}</b>
+                            <small>{done ? t('Завершён · 3 имени') : available ? t('{count}/3 изучено', { count: lesson.filter(name => progress.includes(name.id)).length }) : t('Сначала заверши предыдущий')}</small>
+                          </span>
+                          {available && <ChevronRight className="path-lesson-arrow" size={17} />}
+                        </button>
+                      );
+                    })}
+                  </div>
+                ) : (
+                  <p className="path-map-stage-state">
+                    {isComplete ? t('Завершён · 3 имени').replace('3', '9') : t('Сначала заверши предыдущий')}
+                  </p>
+                )}
+              </div>
+            </article>
+          );
+        })}
+      </div>
+    </section>
   );
 }
