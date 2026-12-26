@@ -440,18 +440,6 @@ export function GamifiedPath({ names, progress, onOpenName, onUnlockedNameLimit,
           </div>
         </div>
 
-        <div className="path-overview">
-          <div className="path-overview-main">
-            <span>{t('ТЕКУЩИЙ ЭТАП')}</span>
-            <b>{activeStage.id} <small>/ 11</small></b>
-            <p>{t('{count} из 9 имён изучено', {count: activeStage.names.filter(name => progress.includes(name.id)).length})}</p>
-          </div>
-          <div className="path-overview-track" aria-label={t('Открыто {count} из 11 этапов', {count: unlockedCount})}>
-            <span style={{ width: `${(unlockedCount / 11) * 100}%` }} />
-          </div>
-          <small className="path-overview-note">{t('Открыто этапов: {count} из 11', {count: unlockedCount})}</small>
-        </div>
-
         <article className="path-stage-card path-current-card">
           <div className="path-stage-top">
             <span className="path-stage-number">{pathState.passedStages.includes(activeStage.id) ? <Check size={17} /> : String(activeStage.id).padStart(2, '0')}</span>
