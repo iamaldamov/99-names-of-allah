@@ -1320,7 +1320,6 @@ export default function App() {
   const [search, setSearch] = useState('');
   const [theme] = useState<'light'|'dark'>(() => { try { return localStorage.getItem('99-names-theme') === 'dark' ? 'dark' : 'light'; } catch { return 'light'; } });
   const [favorites, setFavorites] = useState<number[]>(() => { try { const v=JSON.parse(localStorage.getItem('99-names-favorites') || '[]'); return Array.isArray(v) ? v.filter((x): x is number => Number.isInteger(x) && x>=1 && x<=99) : []; } catch { return []; } });
-  const [dailyGoal, setDailyGoal] = useState<number>(() => { try { const n=Number(localStorage.getItem('99-names-daily-goal')); return [1,3,5].includes(n) ? n : 1; } catch { return 1; } });
   const [unlockedNameLimit, setUnlockedNameLimit] = useState<number>(() => { try { const saved = JSON.parse(localStorage.getItem('99-names-learning-path-v1') || '{}'); const passed = Array.isArray(saved.passedStages) ? saved.passedStages.filter((id: unknown) => Number.isInteger(id) && Number(id) >= 1 && Number(id) <= 11) : []; return Math.min(99, (new Set(passed).size + 1) * 9); } catch { return 9; } });
   const [learnedToday, setLearnedToday] = useState<number[]>(() => { try { const v=JSON.parse(localStorage.getItem('99-names-learned-today') || '{}'); return (v.date === new Date().toDateString() || v.date === localDayKey()) && Array.isArray(v.ids) ? v.ids.filter((id: unknown) => Number.isInteger(id) && Number(id) >= 1 && Number(id) <= 99) : []; } catch { return []; } });
   const [studyDays, setStudyDays] = useState<Record<string, number>>(loadStudyDays);
@@ -1393,7 +1392,6 @@ export default function App() {
   }, [activeAppModal, selected?.id, reviewSessionId]);
   useEffect(() => { document.documentElement.dataset.theme = theme; try { localStorage.setItem('99-names-theme', theme); } catch {} }, [theme]);
   useEffect(() => { try { localStorage.setItem('99-names-favorites', JSON.stringify(favorites)); } catch {} }, [favorites]);
-  useEffect(() => { try { localStorage.setItem('99-names-daily-goal', String(dailyGoal)); } catch {} }, [dailyGoal]);
   useEffect(() => { try { localStorage.setItem('99-names-learned-today', JSON.stringify({date:localDayKey(),ids:learnedToday})); } catch {} }, [learnedToday]);
   useEffect(() => { try { localStorage.setItem('99-names-study-days', JSON.stringify(studyDays)); } catch {} }, [studyDays]);
   const stopArabicSpeech = () => {
@@ -1763,10 +1761,11 @@ export default function App() {
       </aside>}
 
       <section className="hero reveal" id="home">
-        <div className="eyebrow"><Sparkles size={14}/> {tr('ПУТЬ ПОЗНАНИЯ')}</div>
         <h1 className="text-enter">{tr('Познакомься с именами')}</h1>
-        <p className="hero-copy text-enter">{tr('Изучай 99 прекрасных имён Аллаха постепенно, осмысленно и с повторением — в собственном темпе. Обучение бесплатное.')}</p>
-        <button className="primary-button" data-feedback onClick={() => displayedNames[0] && setSelected(displayedNames[0])}>{tr('Начать обучение')} <ArrowRight size={17}/></button>
+        <div className="hero-actions">
+          <button className="primary-button" data-feedback onClick={() => { const next = names.find(name => name.id <= unlockedNameLimit && !progress.includes(name.id)) ?? names[0]; if (next) setSelected(next); }}>{tr('Начать обучение')} <ArrowRight size={17}/></button>
+          <button className="hero-secondary-button" data-feedback onClick={() => { setCatalogOpen(true); window.setTimeout(() => document.getElementById('learning')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 0); }}>{tr('Открыть каталог имён')}</button>
+        </div>
         
       </section>
 
@@ -1774,7 +1773,6 @@ export default function App() {
         <div className="progress-heading"><div><span className="muted-label">{tr('ТВОЙ ПУТЬ')}</span><h2>{user ? tr('Твой прогресс обучения') : tr('99 имён. Одно путешествие.')}</h2></div><span className="progress-count">{progress.length} <small>/ 99</small></span></div>
         <div className="progress-track"><span style={{ width: percent + '%' }}/></div>
         <div className="progress-foot"><span><Check size={14}/> {progress.length} {tr('изучено')}</span><span>{tr('Прогресс сохраняется на этом устройстве')}</span></div>
-        <div className="daily-goal"><div><b>{tr('Ежедневная цель')}</b><small>{tr("{count} из {goal} имён сегодня",{count:learnedToday.length,goal:dailyGoal})}</small></div><select aria-label={tr("Ежедневная цель")} value={dailyGoal} onChange={e=>setDailyGoal(Number(e.target.value))}><option value={1}>{tr("1 имя")}</option><option value={3}>{tr("3 имени")}</option><option value={5}>{tr("5 имён")}</option></select><div className="goal-track"><span style={{width:Math.min(100,learnedToday.length/dailyGoal*100)+'%'}}/></div></div>
 
       </section>
 
