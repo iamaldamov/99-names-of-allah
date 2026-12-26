@@ -25,10 +25,12 @@ try {
     const pageErrors = [];
     page.on('pageerror', error => pageErrors.push(error.message));
     await page.addInitScript(() => {
+      if (localStorage.getItem('99-names-qa-initialized') === '1') return;
       localStorage.setItem('99-names-welcome-seen-v2', '1');
       localStorage.setItem('99-names-analytics-consent-v1', 'denied');
       localStorage.setItem('asma-ul-husna-progress', JSON.stringify([]));
       localStorage.setItem('99-names-learning-path-v1', JSON.stringify({ passedStages: [], bestScores: {} }));
+      localStorage.setItem('99-names-qa-initialized', '1');
     });
     await page.goto(baseUrl, { waitUntil: 'domcontentloaded' });
     await page.locator('.site-preloader').waitFor({ state: 'visible' });
