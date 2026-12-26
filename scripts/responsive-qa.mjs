@@ -42,11 +42,12 @@ try {
 
     const themeToggle = page.locator('.theme-toggle');
     await themeToggle.waitFor({ state: 'visible' });
-    const themeBeforeToggle = await page.locator('html').getAttribute('data-theme');
+    const themeBeforeToggle = (await page.locator('html').getAttribute('data-theme')) || 'light';
+    const alternateTheme = themeBeforeToggle === 'dark' ? 'light' : 'dark';
     await themeToggle.click();
-    assert.equal(await page.locator('html').getAttribute('data-theme'), themeBeforeToggle === 'dark' ? 'light' : 'dark', 'The theme control must switch the active theme');
+    await page.waitForFunction(expected => document.documentElement.dataset.theme === expected, alternateTheme);
     await themeToggle.click();
-    assert.equal(await page.locator('html').getAttribute('data-theme'), themeBeforeToggle, 'The theme control must switch back without losing the saved preference');
+    await page.waitForFunction(expected => document.documentElement.dataset.theme === expected, themeBeforeToggle);
 
     const visibleBodyText = await page.locator('body').innerText();
     for (const obsoleteLabel of ['ТВОЯ ПРИВЫЧКА', 'ОСТАЛОСЬ ИЗУЧИТЬ', 'ПОРА ПОВТОРИТЬ', 'ЦЕЛЬ НА СЕГОДНЯ', 'БЛИЖАЙШАЯ ЦЕЛЬ']) {
