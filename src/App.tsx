@@ -13,16 +13,6 @@ type ReviewRecord = { box: number; dueAt: string; seen: number; correct: number;
 const REVIEW_INTERVALS = [1, 3, 7, 14, 30];
 const addDays = (days: number) => new Date(Date.now() + days * 86400000).toISOString();
 
-function localDayKey(date = new Date()): string {
-  const y = date.getFullYear(); const m = String(date.getMonth() + 1).padStart(2, '0'); const d = String(date.getDate()).padStart(2, '0');
-  return `${y}-${m}-${d}`;
-}
-function loadStudyDays(): Record<string, number> {
-  try { const value: unknown = JSON.parse(localStorage.getItem('99-names-study-days') || '{}');
-    if (!value || typeof value !== 'object' || Array.isArray(value)) return {};
-    return Object.fromEntries(Object.entries(value as Record<string, unknown>).filter(([key, count]) => /^\d{4}-\d{2}-\d{2}$/.test(key) && typeof count === 'number' && Number.isInteger(count) && count > 0).sort(([a], [b]) => a.localeCompare(b)).slice(-90).map(([key, count]) => [key, Number(count)]));
-  } catch { return {}; }
-}
 function loadProgress(): number[] {
   try {
     const value: unknown = JSON.parse(localStorage.getItem('asma-ul-husna-progress') || '[]');
@@ -1321,11 +1311,7 @@ export default function App() {
   const [theme, setTheme] = useState<'light'|'dark'>(() => { try { return localStorage.getItem('99-names-theme') === 'dark' ? 'dark' : 'light'; } catch { return 'light'; } });
   const [favorites, setFavorites] = useState<number[]>(() => { try { const v=JSON.parse(localStorage.getItem('99-names-favorites') || '[]'); return Array.isArray(v) ? v.filter((x): x is number => Number.isInteger(x) && x>=1 && x<=99) : []; } catch { return []; } });
   const [unlockedNameLimit, setUnlockedNameLimit] = useState<number>(() => { try { const saved = JSON.parse(localStorage.getItem('99-names-learning-path-v1') || '{}'); const passed = Array.isArray(saved.passedStages) ? saved.passedStages.filter((id: unknown) => Number.isInteger(id) && Number(id) >= 1 && Number(id) <= 11) : []; return Math.min(99, (new Set(passed).size + 1) * 9); } catch { return 9; } });
-  const [learnedToday, setLearnedToday] = useState<number[]>(() => { try { const v=JSON.parse(localStorage.getItem('99-names-learned-today') || '{}'); return (v.date === new Date().toDateString() || v.date === localDayKey()) && Array.isArray(v.ids) ? v.ids.filter((id: unknown) => Number.isInteger(id) && Number(id) >= 1 && Number(id) <= 99) : []; } catch { return []; } });
-  const [studyDays, setStudyDays] = useState<Record<string, number>>(loadStudyDays);
   const [clockNow, setClockNow] = useState(() => Date.now());
-  const observedDayRef = useRef(localDayKey());
-  const dayKey = localDayKey(new Date(clockNow));
   const praiseTimeoutRef = useRef<number | null>(null);
   const [activeTab, setActiveTab] = useState<'all' | 'learned' | 'review' | 'favorites'>('all');
   const [visibleNamesCount, setVisibleNamesCount] = useState(12);
@@ -1392,8 +1378,6 @@ export default function App() {
   }, [activeAppModal, selected?.id, reviewSessionId]);
   useEffect(() => { document.documentElement.dataset.theme = theme; try { localStorage.setItem('99-names-theme', theme); } catch {} }, [theme]);
   useEffect(() => { try { localStorage.setItem('99-names-favorites', JSON.stringify(favorites)); } catch {} }, [favorites]);
-  useEffect(() => { try { localStorage.setItem('99-names-learned-today', JSON.stringify({date:localDayKey(),ids:learnedToday})); } catch {} }, [learnedToday]);
-  useEffect(() => { try { localStorage.setItem('99-names-study-days', JSON.stringify(studyDays)); } catch {} }, [studyDays]);
   const stopArabicSpeech = () => {
     const audio = audioRef.current;
     if (audio) {
@@ -1470,12 +1454,6 @@ export default function App() {
     const interval = window.setInterval(() => setClockNow(Date.now()), 60000);
     return () => window.clearInterval(interval);
   }, []);
-  useEffect(() => {
-    if (observedDayRef.current === dayKey) return;
-    observedDayRef.current = dayKey;
-    setLearnedToday([]);
-  }, [dayKey]);
-
   const closeWelcome = () => { setWelcomeOpen(false); try { localStorage.setItem('99-names-welcome-seen-v2', '1'); } catch { /* Welcome can be closed even when storage is unavailable. */ } };
 
   // Load the optional cloud/account client after the first paint so it does not delay the learning interface.
@@ -1663,8 +1641,6 @@ export default function App() {
     setBusy(true); setError('');
     if (!progress.includes(nameId)) praiseFor('learned');
     setProgress(old => old.includes(nameId) ? old : [...old, nameId]);
-    setLearnedToday(old => Array.from(new Set([...old, nameId])));
-    setStudyDays(old => ({ ...old, [localDayKey()]: old[localDayKey()] || 1 }));
     setReviewData(old => old[nameId] ? old : { ...old, [nameId]: { box: 0, dueAt: addDays(1), seen: 0, correct: 0, lastReviewedAt: null } });
     setNotice(tr('Имя отмечено как изученное. Первое повторение запланировано на завтра.'));
     if (supabaseClient && user) {
