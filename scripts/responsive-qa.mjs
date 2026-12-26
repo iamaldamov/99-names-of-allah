@@ -82,23 +82,38 @@ try {
     assert.ok(layout.body <= layout.viewport + 1, 'Body overflow at ' + size.width + 'px: ' + JSON.stringify(layout));
 
     if (size.width === 390) {
-      await page.locator('.path-map-lessons .path-lesson:not(:disabled)').first().click();
       const lessonDialog = page.locator('.lesson-modal:not(.review-session-modal)');
-      await lessonDialog.waitFor({ state: 'visible' });
-      await page.locator('.lesson-arabic').waitFor({ state: 'visible' });
-      await page.locator('.primary-button.full').click();
-      await page.waitForFunction(() => JSON.parse(localStorage.getItem('asma-ul-husna-progress') || '[]').includes(1));
-      await page.keyboard.press('Escape');
-      await lessonDialog.waitFor({ state: 'hidden' });
+      const learnLesson = async (lessonIndex, firstNameId) => {
+        await page.locator('.path-map-lessons .path-lesson').nth(lessonIndex).click();
+        await lessonDialog.waitFor({ state: 'visible' });
+        await page.locator('.lesson-arabic').waitFor({ state: 'visible' });
 
-      await page.evaluate(() => localStorage.setItem('asma-ul-husna-progress', JSON.stringify([1, 2, 3])));
+        for (let index = 0; index < 3; index += 1) {
+          const nameId = firstNameId + index;
+          await page.locator('.lesson-modal .primary-button.full').click();
+          await page.waitForFunction(id => JSON.parse(localStorage.getItem('asma-ul-husna-progress') || '[]').includes(id), nameId);
+          if (index < 2) {
+            await lessonDialog.dispatchEvent('pointerdown', { pointerType: 'touch', button: 0, clientX: 220, clientY: 300 });
+            await lessonDialog.dispatchEvent('pointerup', { pointerType: 'touch', button: 0, clientX: 120, clientY: 300 });
+            await page.waitForFunction(id => {
+              const dialog = document.querySelector('.lesson-modal:not(.review-session-modal)');
+              return dialog?.getAttribute('aria-label')?.includes('Имя ' + id + ' из 99');
+            }, nameId + 1);
+          }
+        }
+        await page.keyboard.press('Escape');
+        await lessonDialog.waitFor({ state: 'hidden' });
+      };
+
+      await learnLesson(0, 1);
       await page.reload({ waitUntil: 'domcontentloaded' });
       await page.locator('.path-map-stage.is-current').waitFor();
       assert.equal(await page.locator('.path-map-stage.is-current').getAttribute('data-stage'), '1', 'The first island remains active until all nine names are learned');
       assert.equal(await page.locator('.path-map-lessons .path-lesson:disabled').count(), 1, 'Learning three names should unlock the second lesson');
 
-      await page.evaluate(() => localStorage.setItem('asma-ul-husna-progress', JSON.stringify([1, 2, 3, 4, 5, 6, 7, 8, 9])));
-      await page.reload({ waitUntil: 'domcontentloaded' });
+      await learnLesson(1, 4);
+      assert.equal(await page.locator('.path-map-lessons .path-lesson:disabled').count(), 0, 'Learning six names should unlock the third lesson');
+      await learnLesson(2, 7);
       await page.locator('.path-map-stage.is-current').waitFor();
       assert.equal(await page.locator('.path-map-stage.is-current').getAttribute('data-stage'), '2', 'Learning all nine names should unlock the next stage automatically');
       assert.equal(await page.locator('.path-map-stage.is-complete').count(), 1, 'The finished stage should receive a completion marker');
