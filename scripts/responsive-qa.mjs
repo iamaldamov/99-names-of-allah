@@ -103,10 +103,12 @@ try {
       assert.equal(await page.locator('.path-map-stage.is-current').getAttribute('data-stage'), '2', 'Learning all nine names should unlock the next stage automatically');
       assert.equal(await page.locator('.path-map-stage.is-complete').count(), 1, 'The finished stage should receive a completion marker');
 
+      await page.locator('.secondary-sections > summary').click();
       await page.locator('.catalog-detail > summary').click();
       await page.locator('.catalog-detail .name-search').waitFor({ state: 'visible' });
       assert.ok(await page.locator('.catalog-detail .name-row:visible').count() > 0, 'The optional catalogue should remain available');
       await page.locator('.catalog-detail > summary').click();
+      await page.locator('.secondary-sections > summary').click();
     }
 
     if (size.width <= 768) {
