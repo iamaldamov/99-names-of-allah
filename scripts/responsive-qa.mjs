@@ -34,6 +34,26 @@ try {
     await page.locator('.learning-path').waitFor({ state: 'visible' });
     await page.locator('.site-preloader').waitFor({ state: 'hidden' });
 
+    assert.equal(await page.locator('.progress-card').count(), 0, 'The duplicate home progress dashboard must stay removed');
+    assert.equal(await page.locator('.path-overview').count(), 0, 'The learning path must not repeat stage progress in a separate dashboard');
+    assert.equal(await page.locator('.secondary-sections').count(), 1, 'Secondary panels should be grouped under one accordion');
+    assert.equal(await page.locator('.secondary-sections .secondary-detail').count(), 5, 'Review, method, sources, creator and support must remain available inside the accordion');
+    assert.equal(await page.locator('.topbar-brand').count(), 1, 'The compact header should retain the project identity');
+
+    const themeToggle = page.locator('.theme-toggle');
+    await themeToggle.waitFor({ state: 'visible' });
+    const themeBeforeToggle = (await page.locator('html').getAttribute('data-theme')) || 'light';
+    const alternateTheme = themeBeforeToggle === 'dark' ? 'light' : 'dark';
+    await themeToggle.click();
+    await page.waitForFunction(expected => document.documentElement.dataset.theme === expected, alternateTheme);
+    await themeToggle.click();
+    await page.waitForFunction(expected => document.documentElement.dataset.theme === expected, themeBeforeToggle);
+
+    const visibleBodyText = await page.locator('body').innerText();
+    for (const obsoleteLabel of ['ТВОЯ ПРИВЫЧКА', 'ОСТАЛОСЬ ИЗУЧИТЬ', 'ПОРА ПОВТОРИТЬ', 'ЦЕЛЬ НА СЕГОДНЯ', 'БЛИЖАЙШАЯ ЦЕЛЬ']) {
+      assert.equal(visibleBodyText.includes(obsoleteLabel), false, `The obsolete dashboard label must not appear: ${obsoleteLabel}`);
+    }
+
     const uiContracts = await page.evaluate(() => {
       const buttons = Array.from(document.querySelectorAll('button'));
       const unnamedButtons = buttons

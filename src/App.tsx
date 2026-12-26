@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { FormEvent, PointerEvent } from 'react';
 import type { SupabaseClient, User } from '@supabase/supabase-js';
-import { ArrowRight, BookOpen, Check, ChevronRight, LockKeyhole, LogOut, Mail, Share2, Sparkles, X, UserRound, Bookmark, Heart, Hand, Volume2, VolumeX } from 'lucide-react';
+import { ArrowRight, BookOpen, Check, ChevronRight, LockKeyhole, LogOut, Mail, Share2, X, UserRound, Bookmark, Heart, Hand, Volume2, VolumeX, Moon, Sun } from 'lucide-react';
 import { names as completeNames, studyPrinciples, coreReferences } from './data/names';
 import { getPronunciationAudioUrl } from './data/pronunciationAudio';
 import { GamifiedPath } from './GamifiedPath';
@@ -13,16 +13,6 @@ type ReviewRecord = { box: number; dueAt: string; seen: number; correct: number;
 const REVIEW_INTERVALS = [1, 3, 7, 14, 30];
 const addDays = (days: number) => new Date(Date.now() + days * 86400000).toISOString();
 
-function localDayKey(date = new Date()): string {
-  const y = date.getFullYear(); const m = String(date.getMonth() + 1).padStart(2, '0'); const d = String(date.getDate()).padStart(2, '0');
-  return `${y}-${m}-${d}`;
-}
-function loadStudyDays(): Record<string, number> {
-  try { const value: unknown = JSON.parse(localStorage.getItem('99-names-study-days') || '{}');
-    if (!value || typeof value !== 'object' || Array.isArray(value)) return {};
-    return Object.fromEntries(Object.entries(value as Record<string, unknown>).filter(([key, count]) => /^\d{4}-\d{2}-\d{2}$/.test(key) && typeof count === 'number' && Number.isInteger(count) && count > 0).sort(([a], [b]) => a.localeCompare(b)).slice(-90).map(([key, count]) => [key, Number(count)]));
-  } catch { return {}; }
-}
 function loadProgress(): number[] {
   try {
     const value: unknown = JSON.parse(localStorage.getItem('asma-ul-husna-progress') || '[]');
@@ -67,7 +57,7 @@ const analyticsConsentText = {
 
 const languageText: Record<string, Record<string, string>> = {
  ky: {
- '99 имён Аллаха':'Аллахтын 99 ысымы','Войти':'Кирүү','Выйти':'Чыгуу','ПУТЬ ПОЗНАНИЯ':'ТААНЫП-БИЛҮҮ ЖОЛУ',
+ '99 имён Аллаха':'Аллахтын 99 ысымы','Дополнительно':'Кошумча','Повторение, источники и помощь':'Кайталоо, булактар жана жардам','Переключить тему':'Теманы которуу','Войти':'Кирүү','Выйти':'Чыгуу','ПУТЬ ПОЗНАНИЯ':'ТААНЫП-БИЛҮҮ ЖОЛУ',
  'Познакомься с именами':'Сени жараткан Заттын','Того, Кто создал тебя.':'ысымдары менен тааныш.','Начать обучение':'Үйрөнүүнү баштоо',
  'ТВОЙ ПУТЬ':'СЕНИН ЖОЛУҢ','Твой прогресс обучения':'Үйрөнүүдөгү жетишкендигиң','99 имён. Одно путешествие.':'99 ысым. Бир сапар.','изучено':'үйрөнүлдү',
  'Прогресс сохраняется на этом устройстве':'Жетишкендигиң ушул түзмөктө сакталат','ПЕРВЫЕ ШАГИ':'АЛГАЧКЫ КАДАМДАР',
@@ -84,7 +74,7 @@ const languageText: Record<string, Record<string, string>> = {
  'Сохраняем…':'Сакталууда…','Связанный источник:':'Байланыштуу булак:'
  },
    kk: {
-  '99 имён Аллаха':'Алланың 99 көркем есімі','Войти':'Кіру','Выйти':'Шығу','ПУТЬ ПОЗНАНИЯ':'ТАНЫМ ЖОЛЫ',
+  '99 имён Аллаха':'Алланың 99 көркем есімі','Дополнительно':'Қосымша','Повторение, источники и помощь':'Қайталау, дереккөздер және көмек','Переключить тему':'Тақырыпты ауыстыру','Войти':'Кіру','Выйти':'Шығу','ПУТЬ ПОЗНАНИЯ':'ТАНЫМ ЖОЛЫ',
   'Познакомься с именами':'Сені жаратқан Алланың','Того, Кто создал тебя.':'көркем есімдерімен таныс.','Начать обучение':'Үйренуді бастау',
   'ТВОЙ ПУТЬ':'СЕНІҢ ЖОЛЫҢ','Твой прогресс обучения':'Оқу барысындағы жетістігің','99 имён. Одно путешествие.':'99 есім. Бір сапар.','изучено':'үйренілді',
   'Прогресс сохраняется на этом устройстве':'Жетістігің осы құрылғыда сақталады','ПЕРВЫЕ ШАГИ':'АЛҒАШҚЫ ҚАДАМДАР',
@@ -102,7 +92,7 @@ const languageText: Record<string, Record<string, string>> = {
   'Прослушать произношение':'Айтылуын тыңдау','Остановить':'Тоқтату','Арабская озвучка голосом устройства':'Құрылғыдағы арабша дауыс','На этом устройстве нет поддержки арабского озвучивания. Попробуй открыть сайт в другом браузере.':'Бұл құрылғы арабша дыбыстауды қолдамайды. Сайтты басқа браузерден ашып көр.','Не удалось воспроизвести произношение. Проверь голосовые настройки устройства.':'Айтылымды ойнату мүмкін болмады. Құрылғының дауыс параметрлерін тексер.'
   },
  en: {
- '99 имён Аллаха':'99 Names of Allah','Войти':'Sign in','Выйти':'Sign out','ПУТЬ ПОЗНАНИЯ':'A JOURNEY OF KNOWLEDGE',
+ '99 имён Аллаха':'99 Names of Allah','Дополнительно':'More','Повторение, источники и помощь':'Review, sources and support','Переключить тему':'Toggle theme','Войти':'Sign in','Выйти':'Sign out','ПУТЬ ПОЗНАНИЯ':'A JOURNEY OF KNOWLEDGE',
  'Познакомься с именами':'Discover the names','Того, Кто создал тебя.':'of the One who created you.',
  'Начать обучение':'Start learning','ТВОЙ ПУТЬ':'YOUR JOURNEY','Твой прогресс обучения':'Your learning progress',
  '99 имён. Одно путешествие.':'99 names. One journey.','изучено':'learned','Прогресс сохраняется на этом устройстве':'Your progress is saved on this device',
@@ -121,7 +111,7 @@ const languageText: Record<string, Record<string, string>> = {
  'Сохраняем…':'Saving…','Связанный источник:':'Related reference:'
  },
  ar: {
- '99 имён Аллаха':'أسماء الله الحسنى','Войти':'دخول','Выйти':'خروج','ПУТЬ ПОЗНАНИЯ':'رحلة المعرفة',
+ '99 имён Аллаха':'أسماء الله الحسنى','Дополнительно':'المزيد','Повторение, источники и помощь':'المراجعة والمصادر والدعم','Переключить тему':'تبديل المظهر','Войти':'دخول','Выйти':'خروج','ПУТЬ ПОЗНАНИЯ':'رحلة المعرفة',
  'Познакомься с именами':'تعرّف على أسماء','Того, Кто создал тебя.':'من خلقك.','Начать обучение':'ابدأ التعلّم',
  'ТВОЙ ПУТЬ':'رحلتك','Твой прогресс обучения':'تقدّمك في التعلّم','99 имён. Одно путешествие.':'٩٩ اسمًا. رحلة واحدة.',
  'изучено':'تم تعلّمها','Прогресс сохраняется на этом устройстве':'يُحفظ تقدّمك على هذا الجهاز',
@@ -1318,14 +1308,10 @@ export default function App() {
   const [saveOpen, setSaveOpen] = useState(false);
   const [showAllInfo, setShowAllInfo] = useState(false);
   const [search, setSearch] = useState('');
-  const [theme] = useState<'light'|'dark'>(() => { try { return localStorage.getItem('99-names-theme') === 'dark' ? 'dark' : 'light'; } catch { return 'light'; } });
+  const [theme, setTheme] = useState<'light'|'dark'>(() => { try { return localStorage.getItem('99-names-theme') === 'dark' ? 'dark' : 'light'; } catch { return 'light'; } });
   const [favorites, setFavorites] = useState<number[]>(() => { try { const v=JSON.parse(localStorage.getItem('99-names-favorites') || '[]'); return Array.isArray(v) ? v.filter((x): x is number => Number.isInteger(x) && x>=1 && x<=99) : []; } catch { return []; } });
   const [unlockedNameLimit, setUnlockedNameLimit] = useState<number>(() => { try { const saved = JSON.parse(localStorage.getItem('99-names-learning-path-v1') || '{}'); const passed = Array.isArray(saved.passedStages) ? saved.passedStages.filter((id: unknown) => Number.isInteger(id) && Number(id) >= 1 && Number(id) <= 11) : []; return Math.min(99, (new Set(passed).size + 1) * 9); } catch { return 9; } });
-  const [learnedToday, setLearnedToday] = useState<number[]>(() => { try { const v=JSON.parse(localStorage.getItem('99-names-learned-today') || '{}'); return (v.date === new Date().toDateString() || v.date === localDayKey()) && Array.isArray(v.ids) ? v.ids.filter((id: unknown) => Number.isInteger(id) && Number(id) >= 1 && Number(id) <= 99) : []; } catch { return []; } });
-  const [studyDays, setStudyDays] = useState<Record<string, number>>(loadStudyDays);
   const [clockNow, setClockNow] = useState(() => Date.now());
-  const observedDayRef = useRef(localDayKey());
-  const dayKey = localDayKey(new Date(clockNow));
   const praiseTimeoutRef = useRef<number | null>(null);
   const [activeTab, setActiveTab] = useState<'all' | 'learned' | 'review' | 'favorites'>('all');
   const [visibleNamesCount, setVisibleNamesCount] = useState(12);
@@ -1392,8 +1378,6 @@ export default function App() {
   }, [activeAppModal, selected?.id, reviewSessionId]);
   useEffect(() => { document.documentElement.dataset.theme = theme; try { localStorage.setItem('99-names-theme', theme); } catch {} }, [theme]);
   useEffect(() => { try { localStorage.setItem('99-names-favorites', JSON.stringify(favorites)); } catch {} }, [favorites]);
-  useEffect(() => { try { localStorage.setItem('99-names-learned-today', JSON.stringify({date:localDayKey(),ids:learnedToday})); } catch {} }, [learnedToday]);
-  useEffect(() => { try { localStorage.setItem('99-names-study-days', JSON.stringify(studyDays)); } catch {} }, [studyDays]);
   const stopArabicSpeech = () => {
     const audio = audioRef.current;
     if (audio) {
@@ -1470,12 +1454,6 @@ export default function App() {
     const interval = window.setInterval(() => setClockNow(Date.now()), 60000);
     return () => window.clearInterval(interval);
   }, []);
-  useEffect(() => {
-    if (observedDayRef.current === dayKey) return;
-    observedDayRef.current = dayKey;
-    setLearnedToday([]);
-  }, [dayKey]);
-
   const closeWelcome = () => { setWelcomeOpen(false); try { localStorage.setItem('99-names-welcome-seen-v2', '1'); } catch { /* Welcome can be closed even when storage is unavailable. */ } };
 
   // Load the optional cloud/account client after the first paint so it does not delay the learning interface.
@@ -1663,8 +1641,6 @@ export default function App() {
     setBusy(true); setError('');
     if (!progress.includes(nameId)) praiseFor('learned');
     setProgress(old => old.includes(nameId) ? old : [...old, nameId]);
-    setLearnedToday(old => Array.from(new Set([...old, nameId])));
-    setStudyDays(old => ({ ...old, [localDayKey()]: old[localDayKey()] || 1 }));
     setReviewData(old => old[nameId] ? old : { ...old, [nameId]: { box: 0, dueAt: addDays(1), seen: 0, correct: 0, lastReviewedAt: null } });
     setNotice(tr('Имя отмечено как изученное. Первое повторение запланировано на завтра.'));
     if (supabaseClient && user) {
@@ -1691,16 +1667,7 @@ export default function App() {
       setError(tr('Не удалось выйти из аккаунта. Проверь подключение и попробуй ещё раз.'));
     }
   };
-  const percent = Math.round((progress.length / 99) * 100);
   const accessibleNames = useMemo(() => names.filter(name => name.id <= unlockedNameLimit || progress.includes(name.id)), [names, unlockedNameLimit, progress]);
-  const todayKey = dayKey;
-  const currentStreak = useMemo(() => { let cursor = new Date(); if (!studyDays[localDayKey(cursor)]) cursor.setDate(cursor.getDate() - 1); let streak = 0; while (studyDays[localDayKey(cursor)] && streak < 90) { streak++; cursor.setDate(cursor.getDate() - 1); } return streak; }, [studyDays, todayKey]);
-    ? currentStreak % 10 === 1 && currentStreak % 100 !== 11
-      ? 'день подряд'
-      : currentStreak % 10 >= 2 && currentStreak % 10 <= 4 && (currentStreak % 100 < 12 || currentStreak % 100 > 14)
-        ? 'дня подряд'
-        : 'дней подряд'
-    : currentStreak === 1 ? 'день подряд' : 'дней подряд';
   const dueReviewIds = useMemo(() => Object.entries(reviewData).filter(([, item]) => new Date(item.dueAt).getTime() <= clockNow).map(([id]) => Number(id)).filter(id => progress.includes(id)).sort((a,b) => new Date(reviewData[a].dueAt).getTime() - new Date(reviewData[b].dueAt).getTime()), [reviewData, progress, clockNow]);
   const startReview = (id: number) => { trackAnalytics('review_started'); setReviewSessionId(id); setReviewAnswerShown(false); };
   const recordRecall = (id: number, remembered: boolean) => {
@@ -1745,9 +1712,18 @@ export default function App() {
         </div>
       </div>}
       <header className={`topbar simple-topbar${headerVisible ? '' : ' topbar-hidden'}`} aria-hidden={!headerVisible} inert={!headerVisible}>
-        <select className="language-select" aria-label={tr('Язык')} value={language} onChange={e => setLanguage(e.target.value as 'ru'|'en'|'ar'|'ky'|'kk')}><option value="ru">Русский</option><option value="en">English</option><option value="ar">العربية</option><option value="ky">Кыргыз тили</option><option value="kk">Қазақша</option></select>
-        {user ? <button className="login-button" onClick={signOut}><LogOut size={15}/> {tr('Выйти')}</button> :
-          <button className="login-button" onClick={() => { setAccountMode('login'); setAccountOpen(true); setError(''); setMessage(''); }}><LockKeyhole size={15}/> {tr('Войти')}</button>}
+        <a className="topbar-brand" href="#home" aria-label={tr('99 имён Аллаха')}>
+          <span className="brand-mark" aria-hidden="true">ر</span>
+          <span>{tr('99 имён Аллаха')}</span>
+        </a>
+        <div className="topbar-actions">
+          <button type="button" className="theme-toggle" onClick={() => setTheme(current => current === 'dark' ? 'light' : 'dark')} aria-label={tr('Переключить тему')} title={tr('Переключить тему')}>
+            {theme === 'dark' ? <Sun size={17}/> : <Moon size={17}/>}
+          </button>
+          <select className="language-select" aria-label={tr('Язык')} value={language} onChange={e => setLanguage(e.target.value as 'ru'|'en'|'ar'|'ky'|'kk')}><option value="ru">Русский</option><option value="en">English</option><option value="ar">العربية</option><option value="ky">Кыргыз тили</option><option value="kk">Қазақша</option></select>
+          {user ? <button className="login-button" onClick={signOut}><LogOut size={15}/> {tr('Выйти')}</button> :
+            <button className="login-button" onClick={() => { setAccountMode('login'); setAccountOpen(true); setError(''); setMessage(''); }}><LockKeyhole size={15}/> {tr('Войти')}</button>}
+        </div>
       </header>
 
 
@@ -1767,13 +1743,6 @@ export default function App() {
           <button className="hero-secondary-button" data-feedback onClick={() => { setCatalogOpen(true); window.setTimeout(() => document.getElementById('learning')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 0); }}>{tr('Открыть каталог имён')}</button>
         </div>
         
-      </section>
-
-      <section className="progress-card reveal">
-        <div className="progress-heading"><div><span className="muted-label">{tr('ТВОЙ ПУТЬ')}</span><h2>{user ? tr('Твой прогресс обучения') : tr('99 имён. Одно путешествие.')}</h2></div><span className="progress-count">{progress.length} <small>/ 99</small></span></div>
-        <div className="progress-track"><span style={{ width: percent + '%' }}/></div>
-        <div className="progress-foot"><span><Check size={14}/> {progress.length} {tr('изучено')}</span><span>{tr('Прогресс сохраняется на этом устройстве')}</span></div>
-
       </section>
 
 
@@ -1800,27 +1769,33 @@ export default function App() {
         {!supabaseClient && !import.meta.env.VITE_SUPABASE_URL && <p className="setup-warning">{tr("Сервис аккаунтов пока не подключён к опубликованной версии сайта.")}</p>}
       </section>
 
-      <details className="compact-details reveal"><summary><span><b>{tr('Повторение и запоминание')}</b><small>{dueReviewIds.length ? dueReviewIds.length + ' ' + (language === 'en' ? 'Names due for review' : language === 'ar' ? 'أسماء بانتظار المراجعة' : language === 'ky' ? 'ысым кайталоону күтөт' : language === 'kk' ? 'есім қайталауды күтуде' : 'имён ждут повторения') : tr('Интервальные повторения помогут закрепить знания')}</small></span><ChevronRight size={18}/></summary><section className="review-system-section">
+      <details className="secondary-sections reveal">
+        <summary className="secondary-sections-summary">
+          <span><b>{tr('Дополнительно')}</b><small>{tr('Повторение, источники и помощь')}</small></span>
+          <ChevronRight size={18}/>
+        </summary>
+        <div className="secondary-sections-content">
+      <details className="compact-details secondary-detail"><summary><span><b>{tr('Повторение и запоминание')}</b><small>{dueReviewIds.length ? dueReviewIds.length + ' ' + (language === 'en' ? 'Names due for review' : language === 'ar' ? 'أسماء بانتظار المراجعة' : language === 'ky' ? 'ысым кайталоону күтөт' : language === 'kk' ? 'есім қайталауды күтуде' : 'имён ждут повторения') : tr('Интервальные повторения помогут закрепить знания')}</small></span><ChevronRight size={18}/></summary><section className="review-system-section">
         <div className="review-system-intro"><span className="muted-label">{tr('ИНТЕРВАЛЬНОЕ ПОВТОРЕНИЕ')}</span><h2>{tr('Запоминай надолго')}</h2><p>{tr('После изучения имя попадает в очередь повторения. Если вспомнил правильно — следующий интервал увеличивается. Если забыл — имя вернётся через 10 минут.')}</p></div>
         <div className="review-stats"><div><b>{dueReviewIds.length}</b><span>{tr('пора повторить')}</span></div><div><b>{Object.keys(reviewData).length}</b><span>{tr('в расписании')}</span></div><div><b>{Object.values(reviewData).reduce((sum,item)=>sum+item.correct,0)}</b><span>{tr('успешных повторений')}</span></div></div>
         {dueReviewIds.length ? <div className="review-queue">{dueReviewIds.slice(0,8).map(id => { const item = names.find(n=>n.id===id); return item ? <button key={id} className="review-queue-row" data-feedback onClick={()=>startReview(id)}><span className="review-queue-arabic" lang="ar" dir="rtl">{item.arabic}</span><span><b dir="auto" lang="ru">{item.translation}</b><small>{tr('Повторить сейчас')}</small></span><ArrowRight size={16}/></button> : null; })}</div> : <div className="review-empty"><Check size={19}/><b>{tr('На сегодня всё повторено')}</b><span>{tr('Изученные имена появятся здесь, когда наступит срок повторения.')}</span></div>}
         <p className="review-storage-note">{tr('Расписание хранится на этом устройстве. Чтобы не потерять его, не очищай данные браузера. Синхронизация расписания между устройствами пока не подключена.')}</p>
       </section></details>
-      <details className="compact-details reveal"><summary><span><b>{tr('Методика обучения')}</b><small>{tr('Как запоминать и повторять')}</small></span><ChevronRight size={18}/></summary><section className="principles-section" id="method">
+      <details className="compact-details secondary-detail"><summary><span><b>{tr('Методика обучения')}</b><small>{tr('Как запоминать и повторять')}</small></span><ChevronRight size={18}/></summary><section className="principles-section" id="method">
         <div className="section-heading"><div><span className="muted-label">{tr('КАК УЧИТЬ ЭФФЕКТИВНО')}</span><h2>{tr('Не просто запоминай — понимай')}</h2></div></div>
         <div className="principle-grid">{studyPrinciples.map((item, i) => <article className="principle-card" key={item.title}><span>0{i+1}</span><h3>{tr(item.title)}</h3><p>{tr(item.body)}</p></article>)}</div>
       </section></details>
-      <details className="compact-details reveal"><summary><span><b>{tr('Источники и достоверность')}</b><small>{tr("На чём основаны материалы")}</small></span><ChevronRight size={18}/></summary><section className="references-section">
+      <details className="compact-details secondary-detail"><summary><span><b>{tr('Источники и достоверность')}</b><small>{tr("На чём основаны материалы")}</small></span><ChevronRight size={18}/></summary><section className="references-section">
         <span className="muted-label">{tr("ОСНОВА ИСТОЧНИКОВ")}</span><h2>{tr("Изучай по Корану и Сунне")}</h2>
         <p className="references-intro">{tr("Коран утверждает, что Аллаху принадлежат прекрасные имена и велит обращаться к Нему посредством них. В достоверном хадисе говорится о 99 именах, однако сам хадис не приводит один бесспорный пронумерованный перечень. В разных списках есть расхождения.")}</p>
         <div className="reference-list">{coreReferences.map(ref => <a key={ref.label} href={ref.url} target="_blank" rel="noreferrer"><b>{tr(ref.label)}</b><span>{tr(ref.detail)}</span><ArrowRight size={15}/></a>)}</div>
         <p className="editorial-note">{tr("Важная оговорка: этот сайт — учебный инструмент, а не фетва. Состав и нумерация популярных списков различаются. Имена, для которых требуется отдельная проверка доказательства, помечены в уроке. Перед окончательной публикацией каждой формулировки необходима проверка квалифицированным редактором исламских наук.")}</p>
       </section></details>
-      <details className="compact-details reveal"><summary><span><b>{tr('О создателе')}</b><small>{tr("Немного о Рамазане и других проектах")}</small></span><ChevronRight size={18}/></summary>
+      <details className="compact-details secondary-detail"><summary><span><b>{tr('О создателе')}</b><small>{tr("Немного о Рамазане и других проектах")}</small></span><ChevronRight size={18}/></summary>
         <section className="creator-section"><div className="creator-mark">ر</div><div className="creator-content"><h2>{tr("Ассаляму алейкум!")}</h2><p>{tr("Меня зовут {name}. Я создал этот бесплатный сайт, чтобы каждый желающий мог изучать 99 прекрасных имён Аллаха — спокойно, красиво и в удобное время.",{name:"Рамазан"})}</p><p>{tr("Пусть этот проект станет причиной пользы для нас и для тех, с кем мы им поделимся.")}</p><span className="creator-signature">{tr("С уважением, {name}",{name:"Рамазан"})}</span></div></section>
         <section className="book-section"><div className="book-icon"><BookOpen size={22}/></div><div className="book-copy"><span className="muted-label">{tr("ЕЩЁ ОДИН МОЙ ПРОЕКТ")}</span><h2>{tr("Книга «Очищение нафса»")}</h2><p>{tr("Также я работаю над книгой о воспитании души и очищении сердца.")}</p><a className="book-link" href={BOOK_URL} target="_blank" rel="noreferrer">{tr("Перейти к книге")} <ArrowRight size={15}/></a></div></section>
       </details>
-      <details className="compact-details reveal support-details" id="support"><summary><span><b>{tr("Помощь и поддержка")}</b><small>{tr("Ответы на вопросы и возможность поддержать проект")}</small></span><ChevronRight size={18}/></summary>
+      <details className="compact-details secondary-detail support-details" id="support"><summary><span><b>{tr("Помощь и поддержка")}</b><small>{tr("Ответы на вопросы и возможность поддержать проект")}</small></span><ChevronRight size={18}/></summary>
         <section className="support-content">
           <div className="support-heading"><span className="support-symbol">♡</span><div><span className="muted-label">{tr("МЫ РАДЫ ТВОЕЙ ПОДДЕРЖКЕ")}</span><h2>{tr("Пусть знания распространяются")}</h2><p>{tr("Этот сайт создан бесплатно, чтобы каждый мог изучать прекрасные имена Аллаха. Ты можешь помочь проекту продолжать развиваться.")}</p></div></div>
           <div className="support-options">
@@ -1829,6 +1804,8 @@ export default function App() {
           </div>
           <p className="support-note">{tr("Поддержка полностью добровольная. Доступ к изучению, повторению и тестам не зависит от пожертвований.")}</p>
         </section>
+      </details>
+        </div>
       </details>
       {praise && <div className="praise-toast" role="status" aria-live="polite"><span>✦</span>{praise}<span>✦</span></div>}
       {notice && <p className="share-notice" role="status">{notice}</p>}
