@@ -106,10 +106,18 @@ try {
       };
 
       await learnLesson(0, 1);
+      const firstLessonState = await page.evaluate(() => ({
+        progress: JSON.parse(localStorage.getItem('asma-ul-husna-progress') || '[]'),
+        disabledLessons: Array.from(document.querySelectorAll('.path-map-lessons .path-lesson')).filter(button => button.disabled).length,
+      }));
+      console.log('After first lesson:', JSON.stringify(firstLessonState));
+      assert.deepEqual(firstLessonState.progress.slice(0, 3), [1, 2, 3], 'The first lesson should save all three learned names');
+      assert.equal(firstLessonState.disabledLessons, 1, 'Learning three names should unlock the second lesson');
+
       await page.reload({ waitUntil: 'domcontentloaded' });
       await page.locator('.path-map-stage.is-current').waitFor();
       assert.equal(await page.locator('.path-map-stage.is-current').getAttribute('data-stage'), '1', 'The first island remains active until all nine names are learned');
-      assert.equal(await page.locator('.path-map-lessons .path-lesson:disabled').count(), 1, 'Learning three names should unlock the second lesson');
+      assert.equal(await page.locator('.path-map-lessons .path-lesson:disabled').count(), 1, 'The next lesson should remain unlocked after reloading');
 
       await learnLesson(1, 4);
       assert.equal(await page.locator('.path-map-lessons .path-lesson:disabled').count(), 0, 'Learning six names should unlock the third lesson');
