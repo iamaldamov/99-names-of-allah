@@ -219,3 +219,69 @@ html[data-theme="dark"] .path-xp small,
 :root[data-theme="dark"] body .learning-path .path-xp{background:#304333!important;border:1px solid #61775e!important;}
 :root[data-theme="dark"] body .learning-path .path-xp,:root[data-theme="dark"] body .learning-path .path-xp *{color:#fff4d6!important;-webkit-text-fill-color:#fff4d6!important;opacity:1!important;visibility:visible!important;}
 :root[data-theme="dark"] body .learning-path .path-xp small{color:#dce8d9!important;-webkit-text-fill-color:#dce8d9!important;}
+
+
+/* Compact stage presentation after removing the duplicate overview dashboard. */
+.learning-path {
+  max-width: 780px;
+  margin: 10px auto 22px;
+  padding: clamp(17px, 2.8vw, 23px);
+  border-radius: 20px;
+  box-shadow: none;
+}
+.learning-path-heading {
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+.learning-path-heading h2 {
+  margin: 5px 0 4px;
+  font-size: clamp(21px, 3vw, 26px);
+}
+.learning-path-heading p {
+  max-width: 460px;
+  font-size: 12px;
+  line-height: 1.55;
+}
+.path-xp {
+  min-width: 72px;
+  gap: 1px;
+  padding: 8px 10px;
+  border-radius: 13px;
+}
+.path-xp b { font-size: 18px; }
+.path-xp small { font-size: 9px; }
+.path-current-card {
+  max-width: 100%;
+  margin: 0;
+  padding: 17px;
+  border-radius: 16px;
+  box-shadow: none;
+}
+.path-stage-top { margin-bottom: 10px; }
+.path-stage-progress { margin-bottom: 11px; }
+.path-lessons { gap: 6px; }
+.path-lesson {
+  min-height: 48px;
+  padding: 8px 11px;
+  border-radius: 12px;
+}
+.path-stage-footer { margin-top: 10px; }
+.path-exam-button { min-height: 42px; border-radius: 11px; }
+@media (max-width: 700px) {
+  .learning-path { margin: 8px auto 18px; padding: 16px 13px; border-radius: 17px; }
+  .learning-path-heading { gap: 8px; margin-bottom: 12px; }
+  .learning-path-heading h2 { font-size: 21px; }
+  .learning-path-heading p { max-width: 230px; font-size: 11px; }
+  .path-xp { min-width: 62px; padding: 7px 8px; }
+  .path-xp b { font-size: 16px; }
+  .path-xp small { font-size: 9px; }
+  .path-current-card { padding: 14px 12px; }
+}
+@media (max-width: 380px) {
+  .learning-path-heading { align-items: center; }
+  .learning-path-heading p { max-width: 205px; }
+  .path-stage-title h3 { font-size: 15px; }
+  .path-lesson b { font-size: 11px; }
+  .path-lesson small { font-size: 9px; }
+}
