@@ -1,0 +1,28 @@
+/* Readable, concise interface for the 99 Names learning path. */
+.learning-path-heading .muted-label,
+.learning-path-heading > div > p {
+  display: none !important;
+}
+.secondary-sections-summary small,
+.compact-details > summary small,
+.site-preloader__note {
+  display: none !important;
+}
+.learning-path small,
+.learning-path .muted-label,
+.learning-path .path-map-kicker,
+.learning-path .path-map-range,
+.learning-path .path-map-count,
+.learning-path .path-map-stage-state,
+.learning-path .path-lesson-copy small,
+.secondary-sections-content small,
+.review-storage-note,
+.pronunciation-note,
+.privacy-note,
+footer {
+  font-size: max(12px, 1em) !important;
+  line-height: 1.5 !important;
+}
+.learning-path .muted-label {
+  letter-spacing: .06em;
+}
