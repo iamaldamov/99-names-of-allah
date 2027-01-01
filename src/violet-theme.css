@@ -69,3 +69,12 @@ html, body { background: #f8f6fd !important; color: #2b2540 !important; }
   color: #7655c7 !important;
 }
 .path-map-lessons .path-lesson-arrow { color: #7655c7 !important; }
+
+#root .site-preloader--static {
+  background: #f8f6fd !important;
+  color: #2b2540 !important;
+}
+#root .site-preloader--static .boot-mark {
+  background: #f1edfa !important;
+  color: #7655c7 !important;
+}
