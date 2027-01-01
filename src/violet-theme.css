@@ -1,0 +1,71 @@
+/* Shared ALIFLY violet identity for the embedded 99 Names learning module. */
+:root {
+  --ink: #2b2540 !important;
+  --muted: #746d86 !important;
+  --green: #7655c7 !important;
+  --accent: #7655c7 !important;
+  --line: #e5def1 !important;
+  --paper: #ffffff !important;
+  --card: #ffffff !important;
+  --surface: #ffffff !important;
+  --surface-soft: #f1edfa !important;
+  color: #2b2540;
+  background: #f8f6fd;
+}
+html, body { background: #f8f6fd !important; color: #2b2540 !important; }
+.app-shell { color: #2b2540; }
+.brand { color: #2b2540; }
+.brand-mark { background: #f1edfa; color: #7655c7; }
+.hero h1 em { color: #7655c7; }
+.primary-button { background: #7655c7; }
+.primary-button:hover { background: #6243aa; }
+.progress-card, .name-list, .name-detail-card, .path-stage-card, .path-map-card {
+  border-color: #e5def1;
+  background: #fff;
+  box-shadow: 0 8px 26px rgba(48,31,86,.045);
+}
+.progress-count, .progress-foot span:first-child, .section-total strong { color: #7655c7; }
+.progress-track { background: #f1edfa; }
+.progress-track span { background: #7655c7; }
+.name-row { border-color: #e5def1; }
+.name-row:hover, .name-row.selected { background: #f4f0fb; }
+.name-arabic { color: #6243aa; }
+.secondary-button, .login-button { border-color: #e5def1; }
+.secondary-button:hover, .login-button:hover { background: #f4f0fb; }
+
+/* The gamified route uses a few fixed green values; keep its progress and
+   completed states in the same violet family without changing lesson logic. */
+.path-stage-card.is-current,
+.path-map-stage.is-current .path-map-card { border-color: #c8b7e9 !important; }
+.path-stage-number { color: #7655c7 !important; background: #f1edfa !important; }
+.is-passed .path-stage-number,
+.path-map-stage.is-complete .path-map-marker {
+  color: #6243aa !important;
+  background: #e7def7 !important;
+  border-color: #d9cdec !important;
+}
+.path-exam-options button.is-correct {
+  border-color: #7655c7 !important;
+  background: #f1edfa !important;
+  color: #6243aa !important;
+}
+.path-exam-feedback.is-correct {
+  background: #f1edfa !important;
+  color: #6243aa !important;
+}
+.path-game-total-track span { background: #7655c7 !important; }
+.path-unlocked-banner {
+  border-color: #d9cdec !important;
+  background: #f1edfa !important;
+  color: #6243aa !important;
+}
+.path-map-lessons .path-lesson.is-done {
+  border-color: #d9cdec !important;
+  background: #f4f0fb !important;
+}
+.path-map-lessons .path-lesson-icon,
+.path-map-lessons .path-lesson.is-done .path-lesson-icon {
+  background: #f1edfa !important;
+  color: #7655c7 !important;
+}
+.path-map-lessons .path-lesson-arrow { color: #7655c7 !important; }
