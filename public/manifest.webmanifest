@@ -5,8 +5,8 @@
   "start_url": "/99-names-of-allah/",
   "scope": "/99-names-of-allah/",
   "display": "standalone",
-  "background_color": "#f7f8f5",
-  "theme_color": "#173b2d",
+  "background_color": "#f8f6fd",
+  "theme_color": "#2b2146",
   "icons": [
     {
       "src": "/99-names-of-allah/icon.svg",
