@@ -3,6 +3,7 @@ import ReactDOM from 'react-dom/client';
 import App from './App';
 import './styles.css';
 import './ui-simplification.css';
+import './violet-theme.css';
 
 // Register the site worker from the GitHub Pages subpath (not the domain root).
 if ('serviceWorker' in navigator && import.meta.env.PROD) {
